@@ -54,7 +54,7 @@ test("built pages allow their own scripts without allowing arbitrary inline Java
     if (cache) cacheRules.set(route, cache[1]);
   }
   assert.equal(cacheRules.get("/*"), "no-transform", "Assets must not inherit forced revalidation");
-  for (const route of ["/", "/privacy", "/privacy/", "/404.html"]) {
+  for (const route of ["/", "/privacy/knittools", "/privacy/knittools/", "/404.html"]) {
     assert.equal(cacheRules.get(route), "public, must-revalidate, max-age=0", `${route}: HTML freshness`);
   }
   assert.equal(cacheRules.size, 5, "Cache overrides must remain limited to HTML routes");

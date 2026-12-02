@@ -12,9 +12,9 @@
 # Keep HTML fresh without forcing asset revalidation.
 /
   Cache-Control: public, must-revalidate, max-age=0
-/privacy
+/privacy/knittools
   Cache-Control: public, must-revalidate, max-age=0
-/privacy/
+/privacy/knittools/
   Cache-Control: public, must-revalidate, max-age=0
 /404.html
   Cache-Control: public, must-revalidate, max-age=0

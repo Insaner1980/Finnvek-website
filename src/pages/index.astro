@@ -6,11 +6,10 @@ import laptop from '../assets/laptop-blank-screen.png';
 import laptopMatte from '../assets/laptop-screen-matte.png';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import DbcheckLogo from '../assets/dbcheck-logo.svg';
-import FonecheckLogo from '../assets/fonecheck-logo-light.svg';
-import AppPolaroid from '../components/AppPolaroid.astro';
+import clocklingsIcon from '../assets/clocklings-tell-time-app-icon.png';
+import AppPanel from '../components/AppPanel.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import SiteHeader from '../components/SiteHeader.astro';
-import runcheckLogo from '../../runcheck-logo.svg?raw';
 import revealCode from '../assets/code/RowCounter.kt?raw';
 
 // Läppärin ruudun käsialateksti Suomen ajan mukaan. `from` on tunti (0–23),
@@ -103,78 +102,52 @@ const defaultNote = laptopNotes.find((note) => note.from === 9) ?? laptopNotes[0
   <hr id="apps" class="section-divider" data-section-line />
 
   <section class="apps" aria-labelledby="apps-heading">
-    <div class="apps-head">
-      <h2 id="apps-heading" class="section-label">Apps</h2>
-      <p class="apps-hint">Pick one up for a closer look.</p>
-    </div>
+    <h2 id="apps-heading" class="section-label apps-label">Apps</h2>
 
-    <div class="notebook-wrap">
-    <ul class="notebook" data-app-grid>
-      <AppPolaroid
-        id="knittools"
-        tilt={-4}
-        drop="0rem"
-        tape={1}
-        tapeTilt={-3}
-        name="KnitTools"
-        url="https://knittoolsapp.com"
-        domain="knittoolsapp.com"
-        description="KnitTools is a pocket companion for knitters and crocheters. It counts your rows, keeps your patterns one tap away, and your yarn, notes, and progress photos quietly in order. In eleven languages, for Android."
-      >
-        <img slot="logo" src="/images/knittools.webp" alt="" width="500" height="500" loading="lazy" decoding="async" data-app-logo data-logo-roll />
-      </AppPolaroid>
+    <!-- Vierityskohtaus: isoilla näytöillä home-animations.ts pinnaa näyttämön ja vaihtaa paneelia vierityksen mukaan. -->
+    <div class="app-showcase-stage" data-app-stage>
+      <ol class="app-showcase" data-app-showcase>
+        <AppPanel
+          id="knittools"
+          name="KnitTools"
+          url="https://knittoolsapp.com"
+          domain="knittoolsapp.com"
+          status="Coming soon to Google Play"
+          description="KnitTools is a pocket companion for knitters and crocheters. It counts your rows, keeps your patterns one tap away, and your yarn, notes, and progress photos quietly in order. You can browse Ravelry and download patterns without leaving the app. In eleven languages, for Android."
+        >
+          <img class="app-logo app-logo--knittools" src="/images/knittools.webp" alt="" width="500" height="500" loading="lazy" decoding="async" data-app-logo data-logo-roll />
+        </AppPanel>
 
-      <AppPolaroid
-        id="runcheck"
-        tilt={3}
-        drop="2.25rem"
-        tape={3}
-        tapeTilt={4}
-        name="runcheck"
-        url="https://runcheckapp.com"
-        domain="runcheckapp.com"
-        description="runcheck shows your phone's real condition. It checks battery, network, thermals, and storage, and turns the raw numbers into one clear health score. It warns you before small problems become annoying ones. For Android."
-      >
-        <span
-          slot="logo"
-          class="app-logo app-logo--runcheck"
-          aria-hidden="true"
-          data-app-logo
-          data-logo-runcheck
-          set:html={runcheckLogo}
-        />
-      </AppPolaroid>
+        <AppPanel
+          id="clocklings"
+          name="Clocklings"
+          url="https://clocklings.app"
+          domain="clocklings.app"
+          status="In the works"
+          description="Clocklings turns learning the analog clock into a playful adventure. Kids practise reading and setting the time step by step, earn stars, and dress up a little companion along the way. For Android phones and tablets."
+        >
+          <Image
+            class="app-logo app-logo--clocklings"
+            src={clocklingsIcon}
+            alt="Clocklings app icon, a smiling rainbow clock character"
+            format="webp"
+            loading="lazy"
+            data-app-logo
+            data-logo-clock
+          />
+        </AppPanel>
 
-      <AppPolaroid
-        id="dbcheck"
-        tilt={-2}
-        drop="-0.5rem"
-        tape={2}
-        tapeTilt={-5}
-        name="dBcheck"
-        url="https://dbcheck.app"
-        domain="dbcheck.app"
-        description="dBcheck makes everyday sound easier to understand. It helps you follow noise exposure over time and compare personal hearing checks with your own baseline. For Android."
-      >
-        <Fragment slot="logo"><DbcheckLogo aria-hidden="true" focusable="false" data-app-logo data-logo-signal /></Fragment>
-      </AppPolaroid>
-
-      <AppPolaroid
-        id="fonecheck"
-        tilt={5}
-        drop="1.5rem"
-        tape={1}
-        tapeTilt={2}
-        name="fonecheck"
-        url="https://fonecheck.app"
-        domain="fonecheck.app"
-        description="fonecheck is a more comprehensive Android diagnostics app for checking and understanding what's happening on your device."
-      >
-        <Fragment slot="logo"><FonecheckLogo class="app-logo--fonecheck" aria-hidden="true" focusable="false" data-app-logo data-logo-fonecheck /></Fragment>
-      </AppPolaroid>
-    </ul>
-    <!-- Kaikkien sovellusten yhteinen tila kerran, käsin kirjoitettuna sivun kulmaan. -->
-    <p class="notebook-note" data-notebook-note>All four are still in the works.</p>
+        <AppPanel
+          id="dbcheck"
+          name="dBcheck"
+          url="https://dbcheck.app"
+          domain="dbcheck.app"
+          status="In the works"
+          description="dBcheck makes everyday sound easier to understand. It helps you follow noise exposure over time and compare personal hearing checks with your own baseline. For Android."
+        >
+          <DbcheckLogo class="app-logo app-logo--dbcheck" aria-hidden="true" focusable="false" data-app-logo data-logo-signal />
+        </AppPanel>
+      </ol>
     </div>
   </section>
 
@@ -187,5 +160,4 @@ const defaultNote = laptopNotes.find((note) => note.from === 9) ?? laptopNotes[0
   import '../scripts/laptop-note';
   import '../scripts/laptop-reveal';
   import '../scripts/home-animations';
-  import '../scripts/app-focus';
 </script>

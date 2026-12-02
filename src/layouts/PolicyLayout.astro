@@ -16,15 +16,36 @@ const title = Astro.props.title ?? Astro.props.frontmatter?.title ?? 'Finnvek';
 const description =
   Astro.props.description ??
   Astro.props.frontmatter?.description ??
-  'Privacy policy for Finnvek, finnvek.com, knittoolsapp.com, and KnitTools.';
+  'Privacy information for Finnvek apps.';
 ---
 
 <BaseLayout title={title} description={description}>
   <SiteHeader />
 
-  <section class="prose privacy-policy">
+  <main class="prose privacy-policy">
     <slot />
-  </section>
+  </main>
 
   <SiteFooter current="privacy" />
 </BaseLayout>
+
+<style>
+  main :global([id]) {
+    scroll-margin-top: 5.5rem;
+  }
+
+  main :global(table) {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 1rem;
+    overflow-wrap: anywhere;
+  }
+
+  main :global(th),
+  main :global(td) {
+    padding: 0.6rem 0.5rem;
+    border-bottom: 1px solid var(--color-border);
+    text-align: left;
+    vertical-align: top;
+  }
+</style>
