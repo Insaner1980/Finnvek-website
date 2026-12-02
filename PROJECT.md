@@ -292,7 +292,7 @@ The lens follows fine pointers that can hover. About 2.6 seconds after load it s
 
 The apps are shown as a scroll scene (`<ol class="app-showcase">` inside `.app-showcase-stage`). `src/components/AppPanel.astro` renders one `<li class="app-panel">` per app with the name as an `<h3>` in League Gothic, the description, a status pill (`.app-status`) and the domain link (`.product-link`) on the left, and the logo (default slot) in its own glow on the right. Each panel takes its colors from `--app-bg-<id>` (panel background) and `--app-glow-<id>` (radial glow and status pill) in `global.css`.
 
-Above `760px` without reduced motion, `home-animations.ts` adds `.is-pinned`: the stage is pinned just under the fixed header, the panels are stacked on top of each other inside a stage of `min(100svh - 7.75rem, 48rem)`, and one viewport height of scrolling moves to the next app. The next panel fades in over the previous one, so the background slides from one app's color to the next without a dark gap; the previous text and logo fade out, the next text rises in, and each logo plays its own reveal the first time its panel becomes active. Scroll snaps to whole panels. Hidden panels use `opacity`, not `visibility`, so their links stay in the keyboard order; when focus moves into a hidden panel the page jumps to that panel's scroll position. At `760px` and below, under reduced motion and without JavaScript, the panels are stacked cards with the logo above the text.
+Above `760px` without reduced motion, when every panel fits below the header, `home-animations.ts` adds `.is-pinned`: the stage is pinned just under the fixed header, the panels are stacked on top of each other inside a stage of `min(100svh - 7.75rem, 48rem)`, and one viewport height of scrolling moves to the next app. The next panel fades in over the previous one, so the background slides from one app's color to the next without a dark gap; the previous text and logo fade out, the next text rises in, and each logo plays its own reveal the first time its panel becomes active. Scroll snaps to whole panels. Hidden panels use `opacity`, not `visibility`, so their links stay in the keyboard order; when focus moves into a hidden panel the page jumps to that panel's scroll position. When space is too short, motion is reduced, or JavaScript is unavailable, the cards stay in document order. At `760px` and below the logo sits above the text, and keyboard focus reveals the text immediately.
 
 | App | Logo | Destination | Status | Motion hook |
 | --- | --- | --- | --- | --- |
@@ -364,7 +364,7 @@ This module registers GSAP ScrollTrigger and then invokes its setup functions:
 | `setupScrollCueFade()` | scrubbed cue fade over the first 25 percent of hero scrolling |
 | `setupHeroMouseParallax()` | delayed fine-pointer hero movement on desktop |
 | `setupSectionLines()` | one-way divider growth based on maximum observed scroll progress |
-| `setupAppShowcase()` | `gsap.matchMedia()`: pinned, scrubbed panel scene above 760px, one-time panel reveals at 760px and below, nothing under reduced motion |
+| `setupAppShowcase()` | `gsap.matchMedia()`: pinned, scrubbed scene above 760px when the panels fit, one-time panel reveals at 760px and below, nothing under reduced motion |
 | `setupLogoMotion()` | interactive logo-specific responses |
 | `setupFooterReveal()` | one-time footer wordmark, tagline, and metadata entrance |
 
@@ -461,7 +461,7 @@ No CSS rule currently gives a persistent visual style to `[aria-current="page"]`
 
 | Condition | Implemented change |
 | --- | --- |
-| Above `760px` | the app panels are pinned and change on scroll, two columns per panel |
+| Above `760px` | two columns per panel, pinned on scroll when all panels fit the available height |
 | `760px` and below | the app panels are stacked cards, logo above text |
 | `761px` and above | full navigation row; home desktop hero and fine-pointer parallax may run |
 | `760px` and below | hamburger menu, shorter header, one-column mobile hero, shorter scroll cue |

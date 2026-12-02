@@ -612,6 +612,8 @@ html.is-home-motion-booting .site-footer .footer-meta > * {
 .app-showcase {
   display: grid;
   gap: 1.25rem;
+  /* The pinning check reads this height before the panels overlap. */
+  min-height: min(calc(100svh - 7.75rem), 48rem);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -708,17 +710,8 @@ html.is-home-motion-booting .site-footer .footer-meta > * {
 }
 
 /* Pinnattu tila (home-animations.ts): paneelit päällekkäin yhden näytön korkuisella näyttämöllä. */
-.app-showcase.is-pinned {
-  display: block;
-  position: relative;
-  /* Yläpalkki (4.75rem) ja STAGE_GAP_BELOW_HEADER yläpuolella, 2rem alapuolella. */
-  height: min(calc(100svh - 7.75rem), 48rem);
-}
-
 .app-showcase.is-pinned .app-panel {
-  position: absolute;
-  inset: 0;
-  min-height: 0;
+  grid-area: 1 / 1;
 }
 
 .app-showcase.is-pinned .app-panel:not(.is-active) {

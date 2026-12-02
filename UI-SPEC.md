@@ -145,7 +145,7 @@ The `#apps` divider leads to an `Apps` label and a scroll scene with one panel p
 
 Statuses: KnitTools "Coming soon to Google Play", Clocklings and dBcheck "In the works".
 
-Above `760px` the scene is pinned under the header: scrolling one viewport height fades the next panel in over the previous one, so the background slides from one app color to the next, and scroll snaps to whole panels. At `760px` and below, under reduced motion and without JavaScript, the panels are stacked rounded cards with the logo above the text.
+Above `760px`, when all panels fit the available height, the scene is pinned under the header: scrolling one viewport height fades the next panel in over the previous one, so the background slides from one app color to the next, and scroll snaps to whole panels. Short windows, reduced motion and browsing without JavaScript use stacked cards. At `760px` and below, the logo sits above the text and tabbing to the product link reveals the text immediately.
 
 ## Privacy page
 
@@ -248,7 +248,7 @@ Keyboard focus must remain visible even where pointer hover supplies animation.
 
 | Width range | Required behavior |
 | --- | --- |
-| Above `760px` | The app scene is pinned under the header and changes app per viewport height of scrolling. |
+| Above `760px` | When every panel fits below the header, the scene is pinned and advances one app per viewport height of scrolling. |
 | `901px` and above | Full desktop navigation is available. |
 | `760px` and below | Hamburger navigation replaces the desktop link row; the hero becomes one column; the app panels are stacked cards with the logo above the text. |
 | `640px` and below | Gutters shrink and the footer stacks with left-aligned metadata. |

@@ -173,7 +173,7 @@ const setupPinnedShowcase = (stage: HTMLElement, showcase: HTMLElement) => {
       start: () => `top top+=${topOffset()}`,
       end: () => `+=${last * window.innerHeight}`,
       scrub: 0.6,
-      snap: { snapTo: 'labels', duration: { min: 0.2, max: 0.6 }, delay: 0.08, ease: 'power1.inOut' },
+      snap: { snapTo: 'labels', inertia: false, duration: { min: 0.2, max: 0.6 }, delay: 0.08, ease: 'power1.inOut' },
       invalidateOnRefresh: true,
       onUpdate: (self) => setActive(Math.round(self.progress * last)),
       onRefresh: (self) => { if (self.progress > 0) setActive(Math.round(self.progress * last)); },
@@ -213,20 +213,25 @@ const setupPinnedShowcase = (stage: HTMLElement, showcase: HTMLElement) => {
 
 // Pienet näytöt: paneelit allekkain, ja kukin tulee esiin vieritettäessä.
 const setupStackedShowcase = () => {
+  const listeners = new AbortController();
   appPanels.forEach((panel) => {
     const { text, reveal } = getPanelParts(panel);
-    if (text) gsap.set(text, { autoAlpha: 0, y: 24 });
+    const textReveal = text && gsap.fromTo(text, { opacity: 0, y: 24 }, {
+      opacity: 1, y: 0, duration: 0.8, ease: 'power2.out', paused: true,
+    });
+    panel.addEventListener('focusin', () => textReveal?.progress(1), { signal: listeners.signal });
 
     ScrollTrigger.create({
       trigger: panel,
       start: 'top 80%',
       once: true,
       onEnter: () => {
-        if (text) gsap.to(text, { autoAlpha: 1, y: 0, duration: 0.8, ease: 'power2.out' });
+        textReveal?.play();
         reveal?.play();
       },
     });
   });
+  return () => listeners.abort();
 };
 
 const setupAppShowcase = () => {
@@ -234,7 +239,32 @@ const setupAppShowcase = () => {
 
   // Vähennetyssä liikkeessä paneelit ja logot näkyvät heti allekkain.
   const mm = gsap.matchMedia();
-  mm.add(PINNED_SHOWCASE_QUERY, () => setupPinnedShowcase(appStage, appShowcase));
+  mm.add(PINNED_SHOWCASE_QUERY, () => {
+    const header = document.querySelector<HTMLElement>('.site-header-inner');
+    let pinned: gsap.Context | undefined;
+    const updateLayout = () => {
+      const available = document.documentElement.clientHeight - (header?.offsetHeight ?? 0) - STAGE_GAP_BELOW_HEADER;
+      const stageHeight = parseFloat(getComputedStyle(appShowcase).minHeight);
+      const fits = stageHeight <= available && appPanels.every((panel) => panel.offsetHeight <= Math.round(stageHeight));
+      if (fits === Boolean(pinned)) return;
+      if (fits) {
+        pinned = gsap.context(() => setupPinnedShowcase(appStage, appShowcase));
+      } else {
+        pinned?.revert();
+        pinned = undefined;
+      }
+      ScrollTrigger.refresh();
+    };
+    const observer = new ResizeObserver(updateLayout);
+    appPanels.forEach((panel) => observer.observe(panel));
+    if (header) observer.observe(header);
+    window.addEventListener('resize', updateLayout);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('resize', updateLayout);
+      pinned?.revert();
+    };
+  });
   mm.add(STACKED_SHOWCASE_QUERY, setupStackedShowcase);
 };
 
