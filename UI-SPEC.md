@@ -15,10 +15,9 @@ The current UI is defined primarily by:
 - `src/components/SiteHeader.astro`
 - `src/components/SiteFooter.astro`
 - `src/pages/index.astro`
-- `src/pages/privacy.md`
-- `src/components/AppPolaroid.astro`
+- `src/pages/privacy/knittools.md`
+- `src/components/AppPanel.astro`
 - `src/scripts/home-animations.ts`
-- `src/scripts/app-focus.ts`
 - `src/scripts/laptop-note.ts`
 - `src/scripts/laptop-reveal.ts`
 - `src/scripts/brand-link-animations.ts`
@@ -73,9 +72,8 @@ At viewport widths of `640px` or less, `--gutter` becomes `1.25rem`.
 | Body copy | IBM Plex Sans |
 | General sans-serif display text | Epilogue |
 | Finnvek wordmark | First |
-| Editorial section headings | League Gothic |
+| Editorial section headings and app names | League Gothic |
 | KnitTools logo | Teko |
-| runcheck logo | Manrope |
 
 IBM Plex Sans and Epilogue are configured through Astro Font. The other typefaces are local files in `public/fonts/` and are declared with `@font-face` in `global.css`.
 
@@ -143,17 +141,11 @@ Two short paragraphs introduce Finnvek, signed off with Emma's handwritten signa
 
 ### Apps
 
-The `#apps` divider leads to an `Apps` label, a gold handwritten hint, and a dark lined notebook page with four taped polaroids (KnitTools, runcheck, dBcheck, fonecheck). Each polaroid shows the real app logo as a printed photo with the app name handwritten on its bottom border. A handwritten note in the page corner says that all four are still in the works.
+The `#apps` divider leads to an `Apps` label and a scroll scene with one panel per app (KnitTools, Clocklings, dBcheck). Each panel has its own dark color world (KnitTools copper brown, Clocklings purple, dBcheck graphite) with a soft glow behind the logo. The left side shows the app name in League Gothic, a short description, a status pill and the domain link; the right side shows the real app logo.
 
-Selecting a polaroid lifts it from under its tape into a full-screen focus view with the description, the domain link, and for KnitTools the launch-notification form. The lifted polaroid itself links to the app's site. Escape, the close button, and the backdrop close the view and return the polaroid under its tape.
+Statuses: KnitTools "Coming soon to Google Play", Clocklings and dBcheck "In the works".
 
-The notebook shows four columns above `760px` and two at `760px` and below.
-
-KnitTools launch-notification form:
-
-- Form submission posts JSON to `https://api.finnvek.com/subscribe` with source `finnvek` and a honeypot field.
-- Success replaces the controls with `You're in!`.
-- Validation and request failures remain visible in the form.
+Above `760px` the scene is pinned under the header: scrolling one viewport height fades the next panel in over the previous one, so the background slides from one app color to the next, and scroll snaps to whole panels. At `760px` and below, under reduced motion and without JavaScript, the panels are stacked rounded cards with the logo above the text.
 
 ## Privacy page
 
@@ -176,7 +168,8 @@ The shared footer contains:
 
 - an animated and clickable Finnvek wordmark at the lower left
 - the tagline `built to last`
-- `Contact` and `Privacy Policy` links at the lower right
+- Instagram and TikTok (`@oneideatoomany`) and X (`@finnvek`) icon links above the text links, muted and turning gold on hover or focus
+- `Contact` and `KnitTools Privacy Policy` links at the lower right
 - `© 2026`
 
 Clicking the footer wordmark returns to the top of the current page. Its animation matches the compact Finnvek brand interaction used in the header.
@@ -200,12 +193,11 @@ At `640px` or less, the footer stacks vertically and aligns its metadata to the 
 - the hero heading and laptop entrance, and the handwritten laptop note being written in
 - the introduction reveal and the signature being written in
 - section-divider progression
-- polaroids dropping onto the notebook page, tapes being pressed on, and captions being written in
-- each app logo's own reveal inside its polaroid (KnitTools roll, runcheck hook and arrow with settle glow, dBcheck signal, fonecheck wordmark)
-- the corner note being written in
+- the pinned app scene: panels changing on scroll with the background sliding between app colors, or panel reveals on small screens
+- each app logo's own reveal when its panel appears (KnitTools roll, Clocklings pop and pendulum swing, dBcheck signal)
 - footer reveal
 
-`laptop-reveal.ts` drives the cursor lens and the hint sweep; `app-focus.ts` drives the polaroid lift into the focus view.
+`laptop-reveal.ts` drives the cursor lens and the hint sweep.
 
 Scroll-triggered reveals are intended to play once where configured and leave content in its final visible state.
 
@@ -256,9 +248,9 @@ Keyboard focus must remain visible even where pointer hover supplies animation.
 
 | Width range | Required behavior |
 | --- | --- |
-| Above `760px` | The apps notebook shows four polaroid columns. |
+| Above `760px` | The app scene is pinned under the header and changes app per viewport height of scrolling. |
 | `901px` and above | Full desktop navigation is available. |
-| `760px` and below | Hamburger navigation replaces the desktop link row; the hero becomes one column; the notebook shows two polaroid columns. |
+| `760px` and below | Hamburger navigation replaces the desktop link row; the hero becomes one column; the app panels are stacked cards with the logo above the text. |
 | `640px` and below | Gutters shrink and the footer stacks with left-aligned metadata. |
 
-Verification should cover keyboard-only navigation, coarse-pointer interaction, reduced motion, form success and error states, long policy content, and the home header transition from the hero wordmark to the compact logo.
+Verification should cover keyboard-only navigation, coarse-pointer interaction, reduced motion, keyboard focus into hidden app panels, long policy content, and the home header transition from the hero wordmark to the compact logo.

@@ -21,9 +21,8 @@ The Git repository root is `finnvek-site/`. The parent file `../finnvek-site-spe
 
 Finnvek.com is an English-language static website for Android apps created by Emma Hotakainen. The current site:
 
-- introduces Emma and presents KnitTools, runcheck, dBcheck, and fonecheck on the home page;
-- publishes a shared privacy policy for KnitTools, runcheck, dBcheck, and fonecheck;
-- provides a KnitTools launch-notification form;
+- introduces Emma and presents KnitTools, Clocklings, and dBcheck on the home page;
+- publishes a privacy policy for KnitTools;
 - loads Cloudflare Web Analytics on every page;
 - generates canonical metadata and an XML sitemap at build time.
 
@@ -38,7 +37,7 @@ Astro file-based routing currently builds three pages:
 | Source | Built route | Layout path | Page title source | Authored browser bundles |
 | --- | --- | --- | --- | --- |
 | `src/pages/index.astro` | `/` | `BaseLayout` directly | `BaseLayout` default | shared header bundle plus home bundle |
-| `src/pages/privacy.md` | `/privacy/` | `PolicyLayout` then `BaseLayout` | Markdown frontmatter | shared header bundle |
+| `src/pages/privacy/knittools.md` | `/privacy/knittools/` | `PolicyLayout` then `BaseLayout` | Markdown frontmatter | shared header bundle |
 | `src/pages/404.astro` | `/404.html` | `BaseLayout` directly | explicit `Page not found \| Finnvek` prop | shared header bundle |
 
 The former About page (`/about/`) has been removed; its introduction and signature now live on the home page. There are no dynamic parameters, redirects, locale-prefixed routes, feeds, or endpoint files under `src/pages/`.
@@ -118,7 +117,7 @@ Astro Font is configured with the Google provider for:
 
 `BaseLayout.astro` uses Astro's `<Font>` component with `preload` for both variables. A successful production build emits hashed local WOFF2 font assets and preload links. Browsers consume those built assets; the current HTML does not include a Google Fonts stylesheet URL.
 
-First, League Gothic, Teko, and Manrope are separate repository-owned static font files declared with `@font-face` in `global.css`.
+First, League Gothic, and Teko are separate repository-owned static font files declared with `@font-face` in `global.css`.
 
 ## Source and ownership map
 
@@ -133,14 +132,13 @@ First, League Gothic, Teko, and Manrope are separate repository-owned static fon
 | `src/components/SiteHeader.astro` | shared header markup and prop contract | navigation, home mode, accessible menu |
 | `src/components/SiteFooter.astro` | shared footer markup and prop contract | links, current-page semantics, brand home link |
 | `src/pages/index.astro` | home content and all app presentations | product status, outbound links, form markup, motion hooks |
-| `src/pages/privacy.md` | published app privacy policy | legal copy and cross-repository app behavior claims |
+| `src/pages/privacy/knittools.md` | published KnitTools privacy policy | legal copy and cross-repository app behavior claims |
 | `src/scripts/site-header.ts` | menu and compact-home-logo state | breakpoint parity, focus, event state, observer threshold |
 | `src/scripts/brand-link-animations.ts` | shared Finnvek wordmark interactions | pointer modes, focus behavior, reduced motion |
-| `src/scripts/home-animations.ts` | home motion and notification submission | selectors, data hooks, network state, GSAP timelines |
+| `src/scripts/home-animations.ts` | home motion and the app scroll showcase | selectors, data hooks, network state, GSAP timelines |
 | `src/styles/global.css` | all authored site CSS | tokens, typography, layout, responsive behavior, focus states |
-| `src/assets/` | build-processed portrait and dBcheck SVG | generated variants and imported component markup |
+| `src/assets/` | build-processed portrait, Clocklings icon, and dBcheck SVG | generated variants and imported component markup |
 | `public/` | assets copied without source transformation | public URLs, security contact, fonts, icons, robots |
-| `runcheck-logo.svg` | inline runcheck mark and internal shine animation | raw SVG safety, IDs, GSAP selectors, reduced motion |
 | `README.md` | concise setup and repository introduction | keep aligned with actual commands and routes |
 | `UI-SPEC.md` | UI maintenance companion | revalidate against live source before relying on it |
 
@@ -151,7 +149,7 @@ First, League Gothic, Teko, and Manrope are separate repository-owned static fon
 `BaseLayout` accepts optional `title` and `description` string props. Its defaults are:
 
 - title: `Finnvek | Apps by Emma Hotakainen`
-- description: `Android apps by Emma Hotakainen, including KnitTools, runcheck, dBcheck, and fonecheck.`
+- description: `Android apps by Emma Hotakainen, including KnitTools, Clocklings, and dBcheck.`
 
 It renders the only `<!doctype html>`, `<html>`, `<head>`, and `<body>` shell used by the site. The document contract is:
 
@@ -233,7 +231,8 @@ The header gains `is-logo-visible` when the hero wordmark is outside the viewpor
 
 - a `FINNVEK` brand link to `/` with `aria-label="Finnvek home"`;
 - the tagline `built to last`;
-- Contact and Privacy Policy links;
+- a `.footer-social` list with Instagram and TikTok icon links for `oneideatoomany` and an X link for `finnvek` (`rel="me"`, accessible names such as `X, @finnvek`); the icons are Simple Icons (CC0) SVGs in `src/assets/icons/`, filled with `currentColor`, muted by default and gold on hover or focus, each with a 44px target;
+- Contact and KnitTools Privacy Policy links;
 - hard-coded copyright year 2026.
 
 `current` applies `aria-current="page"` to the Privacy link. There is currently no CSS selector for `aria-current`; the state is semantic and does not receive a distinct persistent color. Header and footer `.site-link` elements become gold on hover, active press, or keyboard focus only.
@@ -249,10 +248,10 @@ The footer brand always navigates to the site home page. It does not scroll the 
 1. shared header in home mode;
 2. hero section;
 3. one horizontal divider with `id="apps"`;
-4. the Apps section: an `Apps` heading, a handwritten hint, and a `<ul class="notebook">` with one `AppPolaroid` per app (KnitTools, runcheck, dBcheck, fonecheck);
+4. the Apps section: an `Apps` heading and an `<ol class="app-showcase">` with one `AppPanel` per app (KnitTools, Clocklings, dBcheck);
 5. shared footer.
 
-The home page does not currently wrap its content in a `<main>` landmark. Its `<h1>` is the hero statement; `Apps` is an `<h2>`, and each app's focus dialog has its own `<h2>` title. The Apps anchor is an `<hr>`, not a heading.
+The home page does not currently wrap its content in a `<main>` landmark. Its `<h1>` is the hero statement; `Apps` is an `<h2>`, and each app panel has its own `<h3>` name. The Apps anchor is an `<hr>`, not a heading.
 
 ### Hero
 
@@ -289,110 +288,25 @@ Under the cursor, a soft circular lens on the laptop screen reveals Kotlin/Compo
 
 The lens follows fine pointers that can hover. About 2.6 seconds after load it sweeps once across the screen as a hint; on touch devices this sweep is the only way to see the code. Under reduced motion there is no sweep and the lens follows the pointer without easing.
 
-### App polaroids and focus view
+### App scroll showcase
 
-The apps are taped polaroids on a dark lined notebook page (`<ul class="notebook">`). `src/components/AppPolaroid.astro` renders one `<li>` per app:
+The apps are shown as a scroll scene (`<ol class="app-showcase">` inside `.app-showcase-stage`). `src/components/AppPanel.astro` renders one `<li class="app-panel">` per app with the name as an `<h3>` in League Gothic, the description, a status pill (`.app-status`) and the domain link (`.product-link`) on the left, and the logo (default slot) in its own glow on the right. Each panel takes its colors from `--app-bg-<id>` (panel background) and `--app-glow-<id>` (radial glow and status pill) in `global.css`.
 
-- a `.polaroid-trigger` button with `command="show-modal"`, `commandfor="app-<id>"` and `aria-label="<name>, show details"`, so the dialog opens natively even without JavaScript;
-- inside it a `.polaroid-slot` that keeps its size and holds the `.polaroid` (`data-app-card`) and the tape (`data-polaroid-tape`). The tape stays on the page when the polaroid is lifted into the dialog;
-- the `.polaroid`: a `.polaroid-photo` with the logo (`logo` slot) and a "printed photo" treatment (accent glow from `--accent-<id>`, muted tone filter, vignette, sheen and SVG film grain), the frame image on top, and the app name handwritten in Caveat on the bottom border (`.polaroid-caption`);
-- a full-screen `<dialog class="app-focus" id="app-<id>">` with a backdrop element, an empty `[data-app-card-target]` link to the app's site (the lifted polaroid is moved into it, so clicking the polaroid opens the site; its accessible name is "Visit <domain>"), and details (title with optional status, description, default slot content, domain link), plus a close button with `command="close"`.
+Above `760px` without reduced motion, `home-animations.ts` adds `.is-pinned`: the stage is pinned just under the fixed header, the panels are stacked on top of each other inside a stage of `min(100svh - 7.75rem, 48rem)`, and one viewport height of scrolling moves to the next app. The next panel fades in over the previous one, so the background slides from one app's color to the next without a dark gap; the previous text and logo fade out, the next text rises in, and each logo plays its own reveal the first time its panel becomes active. Scroll snaps to whole panels. Hidden panels use `opacity`, not `visibility`, so their links stay in the keyboard order; when focus moves into a hidden panel the page jumps to that panel's scroll position. At `760px` and below, under reduced motion and without JavaScript, the panels are stacked cards with the logo above the text.
 
-Props `tilt`, `drop`, `tape` (1–3) and `tapeTilt` place each polaroid; `--tilt` is the polaroid's resting angle. The frame and tape images in `src/assets/polaroid/` were generated with ChatGPT and prepared locally: the green background was keyed out, the photo area cut transparent and the tapes split into separate files. `.polaroid-photo` uses the photo area measured from the frame image (left 6.6 %, top 6.4 %, 86.8 % × 72.7 %, slightly oversized so no gap shows). Polaroid content is sized in `cqi` units because the same element is shown on the page and, larger, in the dialog.
-
-The page has four columns above `760px` and two at `760px` and below.
-
-All four apps are still in development, so their shared status is said once: a handwritten note (`.notebook-note`, "All four are still in the works.") in the page's bottom-right corner, written in after the polaroids land. No app currently passes the per-app `status` prop; use it when one app's status differs, for example after its release.
-
-| App | Logo | Destination | Active motion hooks | Extra |
+| App | Logo | Destination | Status | Motion hook |
 | --- | --- | --- | --- | --- |
-| KnitTools | 500 by 500 WebP | `https://knittoolsapp.com` | `data-logo-roll` | launch form in the dialog |
-| runcheck | root SVG injected as raw inline markup | `https://runcheckapp.com` | `data-logo-runcheck`; SVG also owns its shine animation | |
-| dBcheck | imported SVG component, name with muted `check` | `https://dbcheck.app` | `data-logo-signal` and internal part markers | |
-| fonecheck | imported wordmark SVG; text name visually hidden | `https://fonecheck.app` | `data-logo-fonecheck` | |
+| KnitTools | `public/images/knittools.webp` (500 by 500) | `https://knittoolsapp.com` | Coming soon to Google Play | `data-logo-roll` |
+| Clocklings | `src/assets/clocklings-tell-time-app-icon.png` (141 by 141, transparent rounded corners) via Astro `<Image>` as WebP | `https://clocklings.app` | In the works | `data-logo-clock` |
+| dBcheck | imported SVG component | `https://dbcheck.app` | In the works | `data-logo-signal` and internal part markers |
+
+The Clocklings icon was cropped from a 175 by 174 screenshot of the app icon; it is shown at most 10rem wide so it is not stretched far past its natural size. Replace it with a larger export when one exists.
 
 All current external app links open in the same browsing context. No `target` or `rel` attribute is supplied.
 
-`src/scripts/app-focus.ts` takes over opening and closing: it cancels the native command, moves the same `.polaroid` element into the dialog and lifts it from its page position (FLIP), straightening it, and on close puts it back at its resting angle before returning it to its slot under the tape. Escape (`cancel`), the close button and the backdrop all use the animated close; a forced native close restores the polaroid without animation. `html:has(.app-focus[open])` locks page scrolling, and `scrollbar-gutter: stable` keeps the page from shifting. Without JavaScript the polaroid stays on the page and `.app-focus-card:empty` is hidden.
-
-### KnitTools notification form
-
-The form markup is owned by `index.astro` (inside the KnitTools `AppPolaroid` dialog); its browser behavior is owned by `setupNotifyForm()` in `home-animations.ts`.
-
-Markup contract:
-
-- real visually hidden label for the email field;
-- required `type="email"` input with `autocomplete="email"`;
-- visually hidden `website` honeypot field;
-- honeypot is removed from keyboard order with `tabindex="-1"` and disables autocomplete;
-- submit button text `Notify me at launch`;
-- separate hidden error paragraph with `role="alert"` and `aria-live="polite"`.
-
-Submission state machine:
-
-```text
-submit
-  -> prevent normal form navigation
-  -> run native reportValidity()
-  -> clear prior error
-  -> disable button and show "Sending…"
-  -> POST JSON with a 10-second AbortController timeout
-     -> HTTP success and JSON { success: true }
-        -> replace form children with "You're in!"
-     -> JSON { error: string }
-        -> show that string as text and re-enable button
-     -> other HTTP or JSON shape
-        -> show generic failure and re-enable button
-     -> AbortError
-        -> show timeout failure and re-enable button
-     -> other thrown error
-        -> show network failure and re-enable button
-```
-
-Request contract:
-
-```http
-POST https://api.finnvek.com/subscribe
-Content-Type: application/json
-```
-
-```json
-{
-  "email": "trimmed input value",
-  "source": "finnvek",
-  "website": "honeypot value"
-}
-```
-
-The endpoint, its CORS policy, validation, storage, rate limiting, abuse protection, and email lifecycle are outside this repository. The browser does not attach an authorization header and does not explicitly override Fetch's credentials mode. API error text is inserted with `textContent`, not as HTML.
-
-On success, reduced-motion mode replaces the controls immediately. Otherwise, GSAP first fades the form children upward and then reveals the success message. The script does not persist subscription state locally, redirect the user, or move focus after success or failure.
-
-The current privacy page describes the Android apps. It does not contain a website-specific section describing the notification email flow.
-
 ## Privacy page
 
-`src/pages/privacy.md` is Markdown with frontmatter for the layout, title, and description. The displayed revision date is 16 July 2026.
-
-Its current scope is explicitly limited to KnitTools, runcheck, and dBcheck. fonecheck appears elsewhere on the website but is not yet an app covered by this privacy policy.
-
-The policy publishes sections covering:
-
-- developer identity and contact;
-- apps covered;
-- advertising and behavioral-tracking statements;
-- local storage, backup, device transfer, and deletion boundaries;
-- Google Play Billing;
-- Firebase Crashlytics;
-- KnitTools local content, permissions, Ravelry, Firebase backend, retention, and deletion;
-- runcheck local content, permissions, M-Lab network measurement, export, retention, and deletion;
-- dBcheck local content, permissions, Health Connect, exports, backups, recordings, retention, and deletion;
-- legal bases;
-- user choices and data-subject rights;
-- children;
-- future policy changes.
-
-The policy contains external references to Google, Firebase, Ravelry, Measurement Lab, Android Health Connect guidance, and the Finnish Office of the Data Protection Ombudsman. It also repeats `contact@finnvek.com` as the privacy contact.
+`src/pages/privacy/knittools.md` is Markdown with frontmatter for `PolicyLayout`, the title, and the description, and is published at `/privacy/knittools/`. It covers only the KnitTools Android app; `public/_redirects` sends `/privacy` and `/privacy/` there with a 301. Clocklings and dBcheck do not have a policy page on this site yet.
 
 Review boundary: changes to app permissions, SDKs, identifiers, storage, backup behavior, exports, remote services, billing, retention, or deletion behavior must trigger a privacy-page review, but those facts must be proven in the app repositories. This website repository can only prove the text and links that will be published.
 
@@ -446,12 +360,11 @@ This module registers GSAP ScrollTrigger and then invokes its setup functions:
 
 | Function | Current responsibility |
 | --- | --- |
-| `setupNotifyForm()` | notification request and form states |
 | `setupTopbarHeroReveal()` | hero wordmark, tagline, scroll-cue entrance, and gold pulse |
 | `setupScrollCueFade()` | scrubbed cue fade over the first 25 percent of hero scrolling |
 | `setupHeroMouseParallax()` | delayed fine-pointer hero movement on desktop |
 | `setupSectionLines()` | one-way divider growth based on maximum observed scroll progress |
-| `setupAppReveals()` | one timeline that drops the polaroids onto the page, presses the tape on and plays each logo's own reveal |
+| `setupAppShowcase()` | `gsap.matchMedia()`: pinned, scrubbed panel scene above 760px, one-time panel reveals at 760px and below, nothing under reduced motion |
 | `setupLogoMotion()` | interactive logo-specific responses |
 | `setupFooterReveal()` | one-time footer wordmark, tagline, and metadata entrance |
 
@@ -466,25 +379,16 @@ Hero timing and capability gates:
 - wordmark movement is at most 6px horizontally and 4px vertically;
 - tagline movement uses the opposite direction at up to 5px horizontally and 3px vertically.
 
-App grid reveal behavior:
+App showcase behavior:
 
-- one ScrollTrigger timeline starts when the grid top reaches 80 percent of the viewport and runs once;
-- polaroids drop in 0.14 seconds apart from 32px high, slightly larger and turned 8 degrees past their `--tilt`;
-- each tape is revealed left to right 0.45 seconds after its polaroid;
-- each logo reveal is nested 0.4 seconds after its polaroid, and the handwritten caption is written in left to right;
+- pinned scene: `start` is the stage top at the header height plus 16px, `end` is one viewport height per panel gap, `scrub: 0.6`, snapping to the `app-<n>` labels;
+- the first logo plays when the stage top reaches 75 percent of the viewport, before pinning;
+- stacked scene: each panel's text rises in and its logo plays when the panel top reaches 80 percent of the viewport;
 - KnitTools rolls in from `x: 150` and `rotation: 240`;
-- runcheck reveals the hook from above and the arrow from below, then pulses an SVG drop shadow;
-- dBcheck reveals its divider, letters, and outer ticks in a staged signal sequence;
-- fonecheck slides "fone" and "check" in from the sides and then draws the orange rule;
-- labels follow logo-specific start offsets.
+- Clocklings pops in from a smaller, tilted state and swings like a pendulum on its feet;
+- dBcheck reveals its divider, letters, and outer ticks in a staged signal sequence.
 
-Interactive logo behavior (listeners are on the `[data-app-trigger]` button, `.polaroid-trigger`):
-
-- the whole polaroid lifts and straightens slightly on hover or keyboard focus (CSS);
-- dBcheck uses `mouseenter` and `focus` to expand ticks and separate letters, then restores on `mouseleave`;
-- runcheck has no additional hover timeline in this module;
-- runcheck's inline SVG independently runs a five-second CSS shine sweep;
-- the SVG shine stops under `prefers-reduced-motion: reduce`.
+Interactive logo behavior: dBcheck uses `mouseenter` and `focusin` on its panel to expand ticks and separate letters, then restores on `mouseleave`.
 
 Footer reveal starts when the footer top reaches 92 percent of the viewport and runs once. It is separate from the wordmark character interaction in `brand-link-animations.ts`.
 
@@ -492,11 +396,9 @@ Footer reveal starts when the footer top reaches 92 percent of the viewport and 
 
 Reduced motion is enforced across three layers:
 
-- `home-animations.ts` shows hero, polaroid, divider, runcheck, and footer elements in their final states, skips logo interaction, and completes form success without a transition;
-- `app-focus.ts` opens and closes the focus dialogs without the polaroid flight;
+- `home-animations.ts` shows hero, divider, app panel, and footer elements in their final states, does not pin the app scene, and skips logo interaction;
 - `brand-link-animations.ts` does not split or animate shared wordmarks;
-- `global.css` stops the scroll-cue animation and removes structural header/menu transitions;
-- `runcheck-logo.svg` stops its internal shine animation.
+- `global.css` stops the scroll-cue animation and removes structural header/menu transitions.
 
 Review all layers together when changing motion. A reduced-motion check that inspects only GSAP or only CSS is incomplete.
 
@@ -536,11 +438,10 @@ The footer is not constrained by `--container-wide`; `.footer-inner` spans the v
 | --- | --- | --- |
 | body and prose | Astro Font IBM Plex Sans, then system fallback | built WOFF2 assets |
 | interface/navigation/tagline | Astro Font Epilogue | built WOFF2 assets |
-| editorial display headings | League Gothic | `public/fonts/league-gothic/` |
-| handwriting (laptop note, polaroid captions, notes) | Astro Font Caveat | built WOFF2 assets |
+| editorial display headings and app names | League Gothic | `public/fonts/league-gothic/` |
+| handwriting (laptop note) | Astro Font Caveat | built WOFF2 assets |
 | Finnvek wordmarks | First | `public/fonts/first.ttf` |
 | KnitTools name | Teko, then League Gothic | `public/fonts/teko/` |
-| runcheck name | Manrope | `public/fonts/manrope/` |
 
 Base body line height is 1.5. The home introduction uses 1.65. Display faces use tighter line heights where their classes define them.
 
@@ -548,11 +449,9 @@ Base body line height is 1.5. The home introduction uses 1.65. Display faces use
 
 - Generic anchors remove underlines and inherit bright text.
 - `.site-link` changes from warm white to gold on hover, active, or keyboard focus.
-- Header, footer-brand, polaroid, focus-view, and form controls each have explicit focus treatments.
+- Header, footer-brand, and form controls each have explicit focus treatments.
 - Product text links use a transparent underline border that becomes gold on hover or focus.
-- The notification input uses an inset one-pixel focus outline.
-- The notification button inverts to a light background with dark text on hover or focus.
-- Mobile navigation and the notification button preserve at least 44px control height.
+- Mobile navigation preserves at least 44px control height.
 - `body` uses `overflow-x: clip`.
 - Images are block-level, width-constrained, and keep automatic height.
 
@@ -562,14 +461,14 @@ No CSS rule currently gives a persistent visual style to `[aria-current="page"]`
 
 | Condition | Implemented change |
 | --- | --- |
-| Above `760px` | the notebook page has four polaroid columns |
-| `760px` and below | the notebook page has two polaroid columns |
+| Above `760px` | the app panels are pinned and change on scroll, two columns per panel |
+| `760px` and below | the app panels are stacked cards, logo above text |
 | `761px` and above | full navigation row; home desktop hero and fine-pointer parallax may run |
 | `760px` and below | hamburger menu, shorter header, one-column mobile hero, shorter scroll cue |
-| `640px` and below | 1.25rem gutter, constrained logo sizes, stacked footer, stacked notification form, 10px navigation text |
+| `640px` and below | 1.25rem gutter, constrained logo sizes, stacked footer, 10px navigation text |
 | reduced motion | structural transitions and authored animations are removed or resolved to final state |
 
-When reviewing the 760/761 boundary, compare the CSS `max-width: 760px` rule with the script's `min-width: 761px` query. When reviewing the notebook page, remember that the focus animation measures the polaroid's page and dialog positions at run time, so layout changes do not need matching script changes.
+When reviewing the 760/761 boundary, compare the CSS `max-width: 760px` rule with the script's `min-width: 761px` query. The pinned app stage height in CSS (`7.75rem` subtracted) assumes the 4.75rem desktop header and the script's 16px gap below it; change them together.
 
 ## Accessibility and semantic implementation
 
@@ -582,11 +481,10 @@ Currently implemented:
 - Escape dismissal with focus return;
 - a semantic current-page attribute for Privacy in the footer;
 - accessible labels for Finnvek and product-logo links;
-- empty alternative text for the KnitTools image inside an already named link;
-- hidden dBcheck and runcheck logo graphics inside already named links;
+- empty alternative text for the decorative KnitTools logo and a hidden dBcheck logo graphic, since each panel names its app in text;
+- descriptive alternative text for the Clocklings icon;
 - the signature image announced as "Emma";
 - visible keyboard focus rules for the principal interactive elements;
-- real notification-form labels, native email validity, and live error reporting;
 - minimum 44px mobile navigation targets;
 - reduced-motion handling across JS, CSS, and inline SVG.
 
@@ -611,12 +509,9 @@ These are implementation facts, not automatic defect classifications. A review s
 | `src/assets/laptop-blank-screen.png` | Astro image metadata and `<Picture>` | width-specific WebP and PNG variants of the hero laptop |
 | `src/assets/laptop-screen-matte.png` | Astro image metadata, URL in an inline custom property | alpha matte for the code lens |
 | `src/assets/emma-signature-clean-transparent.png` | Astro `<Image>` | PNG signature under the introduction |
-| `src/assets/polaroid/` | Astro `<Image>` | WebP variants of the polaroid frame and three tape strips |
+| `src/assets/clocklings-tell-time-app-icon.png` | Astro `<Image>` | WebP Clocklings icon in the app showcase |
 | `src/assets/code/RowCounter.kt` | Vite `?raw` import into Astro `<Code>` | syntax-highlighted code for the laptop lens |
 | `src/assets/dbcheck-logo.svg` | Astro SVG component | component markup is inlined in the home HTML; the build also emits a hashed SVG asset copy |
-| `runcheck-logo.svg` | Vite `?raw` import | entire SVG injected inline with `set:html` |
-
-Because `runcheck-logo.svg` is inserted as trusted raw markup, changes to that file affect both DOM structure and executable SVG CSS. Keep `.rc-hook`, `.rc-arrow`, `.rc-shine`, clip paths, gradients, and reduced-motion behavior intact unless the corresponding TypeScript and accessibility behavior are changed together.
 
 ### Public assets copied as-is
 
@@ -629,7 +524,6 @@ Because `runcheck-logo.svg` is inserted as trusted raw markup, changes to that f
 | `/fonts/league-gothic/leaguegothic-regular-webfont.woff` | `public/fonts/league-gothic/leaguegothic-regular-webfont.woff` | regular League Gothic face and explicit preload |
 | `/fonts/league-gothic/leaguegothic-italic-webfont.woff` | `public/fonts/league-gothic/leaguegothic-italic-webfont.woff` | italic League Gothic face |
 | `/fonts/teko/Teko-VariableFont_wght.ttf` | `public/fonts/teko/Teko-VariableFont_wght.ttf` | KnitTools name |
-| `/fonts/manrope/Manrope-VariableFont_wght.ttf` | `public/fonts/manrope/Manrope-VariableFont_wght.ttf` | runcheck name |
 | `/images/knittools.webp` | `public/images/knittools.webp` | KnitTools home visual |
 | `/robots.txt` | `public/robots.txt` | crawler policy |
 | `/.well-known/security.txt` | `public/.well-known/security.txt` | security-contact publication |
@@ -675,7 +569,6 @@ The following details matter during cleanup and code review because they can be 
 
 - `home-animations.ts` queries `.topbar`, but current markup contains no element with that class. The guarded topbar opacity operations currently do nothing.
 - `--color-text-dimmed` and `--red-dark` are declared but not consumed elsewhere in authored CSS.
-- fonecheck has no form.
 - The header has no Privacy link and therefore no privacy current-state prop.
 - The site has no persistent visual styling for `aria-current`.
 - The project has no tracked deployment configuration despite the Cloudflare analytics integration.
@@ -690,20 +583,17 @@ Use this map to frame review questions and avoid single-file changes that break 
 | --- | --- | --- |
 | add or remove a route | `src/pages/`, relevant layout | title/description, canonical URL, navigation, footer current state, sitemap output |
 | change shared metadata | `BaseLayout.astro` | all built HTML files, canonical origin, social previews |
-| change privacy metadata or wrapper | `privacy.md`, `PolicyLayout.astro` | frontmatter precedence, semantic wrapper, header/footer |
-| change app name, status, claim, or URL | `index.astro` (`AppPolaroid` props) | privacy scope where data behavior changes, product typography, external-link accessibility |
-| add fonecheck publication or data flow | home source | destination, visual asset, motion hook, privacy coverage, metadata copy |
+| change privacy metadata or wrapper | `privacy/knittools.md`, `PolicyLayout.astro` | frontmatter precedence, semantic wrapper, header/footer |
+| change app name, status, claim, or URL | `index.astro` (`AppPanel` props) | privacy scope where data behavior changes, product typography, external-link accessibility |
+| add or remove an app | `index.astro`, `global.css` (`--app-bg-<id>`, `--app-glow-<id>`, logo size) | destination, visual asset, motion hook, privacy coverage, metadata copy; the pinned scene adapts to the panel count |
 | change header layout or breakpoint | `SiteHeader.astro`, `global.css`, `site-header.ts` | 760/761 parity, open state, Escape, outside click, home-logo observer |
 | change footer links or semantics | `SiteFooter.astro`, `global.css`, brand script | current prop union, focus state, mobile stacking, home-link behavior |
 | change a design token | `global.css` `:root` | all route contexts, focus contrast, selection, SVG colors that are not tokenized |
 | change typography | `astro.config.mjs`, `BaseLayout.astro`, `global.css`, `public/fonts/` | font ranges, fallback stacks, preload behavior, generated build assets, licenses |
 | change the hero laptop image | `src/assets/laptop-blank-screen.png`, `laptop-reveal.ts`, laptop note CSS | re-measure `SCREEN_QUAD`, regenerate the screen matte, re-tune the note position, floor shadow points |
-| change runcheck SVG | root SVG, `index.astro`, `home-animations.ts`, CSS | raw markup trust, group selectors, IDs, shine, GSAP reveal, reduced motion |
 | change dBcheck SVG | `src/assets/dbcheck-logo.svg`, home script | data-part selectors, component output, reveal and focus response |
 | change product animation hook | `index.astro`, `home-animations.ts` | initial hidden state, final static state, reduced motion, focus parity |
-| change notification markup | `index.astro`, home script, global CSS | selector contract, native validity, payload, error region, small-screen stack |
-| change subscription API contract | home script | external backend deployment, CORS, timeout/error semantics, privacy wording |
-| change app privacy behavior | `privacy.md` plus app repository | prove app-side behavior first; website build only proves publication |
+| change app privacy behavior | `privacy/<app>.md` plus app repository | prove app-side behavior first; website build only proves publication |
 | change crawler or security files | `public/robots.txt`, `public/.well-known/security.txt` | built public path, canonical origin, expiry date |
 | change dependencies | package manifest and lock | Node engine, resolved graph, build, npm audit, browser bundle behavior |
 
@@ -778,14 +668,13 @@ git diff --check
 At minimum, verify:
 
 - home and Privacy at a wide desktop width;
-- four-column app grid above 760px and two-column app grid at 760px and below;
+- pinned app scene above 760px (scroll, snap, keyboard focus into hidden panels) and stacked app cards at 760px and below;
 - navigation immediately above and below 760px;
-- footer and notification stacking at 640px and below;
+- footer stacking at 640px and below;
 - keyboard-only navigation and visible focus;
 - Escape and outside-pointer menu closure;
 - fine-pointer and coarse-pointer wordmark behavior;
 - `prefers-reduced-motion: reduce`;
-- notification validation, in-flight, success, API-error, malformed-response, timeout, and offline states;
 - home scroll from hero wordmark to compact header logo;
 - long Privacy content and anchor/link wrapping;
 - no unintended horizontal overflow.

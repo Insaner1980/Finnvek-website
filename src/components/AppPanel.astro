@@ -1,0 +1,35 @@
+---
+// Yksi sovellus vierityskohtauksen paneelina: nimi, kuvaus, tila ja linkki
+// vasemmalla, logo omassa valossaan oikealla. Paneelin tausta ja valo tulevat
+// sovelluksen omista tokeneista (--app-bg-<id>, --app-glow-<id>). home-animations.ts
+// pinnaa paneelit päällekkäin isoilla näytöillä; ilman sitä ne ovat allekkain.
+
+interface Props {
+  id: string;
+  name: string;
+  url: string;
+  domain: string;
+  description: string;
+  status: string;
+}
+
+const { id, name, url, domain, description, status } = Astro.props;
+---
+
+<li
+  class={`app-panel app-panel--${id}`}
+  style={`--app-bg: var(--app-bg-${id}); --app-glow: var(--app-glow-${id})`}
+  data-app-panel
+>
+  <div class="app-panel-text" data-app-panel-text>
+    <h3 class="app-panel-name">{name}</h3>
+    <p class="app-panel-description">{description}</p>
+    <div class="app-panel-meta">
+      <span class="app-status">{status}</span>
+      <a href={url} class="product-link">{domain}</a>
+    </div>
+  </div>
+  <div class="app-panel-logo" data-app-panel-logo>
+    <slot />
+  </div>
+</li>

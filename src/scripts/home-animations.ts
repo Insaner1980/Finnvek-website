@@ -6,9 +6,16 @@ gsap.registerPlugin(ScrollTrigger);
 const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 const siteFooter = document.querySelector<HTMLElement>('.site-footer');
-const appGrid = document.querySelector<HTMLElement>('[data-app-grid]');
-const appTriggers = Array.from(document.querySelectorAll<HTMLElement>('[data-app-trigger]'));
+const appStage = document.querySelector<HTMLElement>('[data-app-stage]');
+const appShowcase = document.querySelector<HTMLElement>('[data-app-showcase]');
+const appPanels = Array.from(document.querySelectorAll<HTMLElement>('[data-app-panel]'));
 const sectionLines = Array.from(document.querySelectorAll<HTMLElement>('[data-section-line]'));
+
+// Sama raja kuin CSS:n `max-width: 760px`.
+const PINNED_SHOWCASE_QUERY = '(min-width: 761px) and (prefers-reduced-motion: no-preference)';
+const STACKED_SHOWCASE_QUERY = '(max-width: 760px) and (prefers-reduced-motion: no-preference)';
+// Pinnattu näyttämö jää näin paljon kiinteän yläpalkin alapuolelle.
+const STAGE_GAP_BELOW_HEADER = 16;
 
 const setupIntroMotion = () => {
   if (prefersReducedMotion) return;
@@ -79,281 +86,165 @@ const getSignalLogoParts = (logo: HTMLElement) => {
   };
 };
 
-type SignalLogoParts = ReturnType<typeof getSignalLogoParts>;
+// Jokaisella logolla on oma sisääntulonsa. Aikajana luodaan pysäytettynä, ja
+// vierityskohtaus päättää, milloin se soi.
+const createLogoReveal = (logo: HTMLElement) => {
+  const tl = gsap.timeline({ paused: true });
 
-const getRuncheckLogoParts = (logo: HTMLElement) => ({
-  hook: logo.querySelector<SVGGElement>('.rc-hook'),
-  arrow: logo.querySelector<SVGGElement>('.rc-arrow'),
-  svg: logo.querySelector<SVGSVGElement>('svg'),
-});
-
-type RuncheckLogoParts = ReturnType<typeof getRuncheckLogoParts>;
-
-// The fonecheck wordmark is one SVG with three paths in order: "fone", the
-// orange rule and "check". The reveal mirrors the fonecheck.app intro.
-const getFonecheckLogoParts = (logo: HTMLElement) => {
-  const [fone, rule, check] = Array.from(logo.querySelectorAll<SVGPathElement>('path'));
-  return { fone, rule, check };
-};
-
-type FonecheckLogoParts = ReturnType<typeof getFonecheckLogoParts>;
-
-const hasFonecheckParts = (parts: FonecheckLogoParts | null): parts is FonecheckLogoParts =>
-  Boolean(parts?.fone && parts.rule && parts.check);
-
-const setInitialFonecheckLogoState = (logo: HTMLElement, parts: FonecheckLogoParts) => {
-  // The pieces start outside the SVG box, so it must not clip them.
-  gsap.set(logo, { autoAlpha: 1, overflow: 'visible' });
-  gsap.set(parts.fone, { autoAlpha: 0, x: -170 });
-  gsap.set(parts.check, { autoAlpha: 0, x: 170 });
-  gsap.set(parts.rule, { scaleX: 0, transformOrigin: '50% 50%' });
-};
-
-const addFonecheckLogoReveal = (timeline: gsap.core.Timeline, parts: FonecheckLogoParts) => {
-  timeline.to(parts.fone, { autoAlpha: 1, x: 0, duration: 1.05, ease: 'expo.out' }, 0.1);
-  timeline.to(parts.check, { autoAlpha: 1, x: 0, duration: 1.05, ease: 'expo.out' }, 0.19);
-  timeline.to(parts.rule, { scaleX: 1, duration: 0.56, ease: 'power2.inOut' }, 0.92);
-};
-
-const showAppWithoutMotion = (
-  logo: HTMLElement | null,
-  name: HTMLElement | null,
-  signalParts: SignalLogoParts | null,
-) => {
-  if (logo) gsap.set(logo, { autoAlpha: 1, scale: 1, x: 0, y: 0, rotation: 0 });
-  if (signalParts) gsap.set(signalParts.all, { autoAlpha: 1, scale: 1, scaleY: 1, x: 0 });
-  if (name) gsap.set(name, { autoAlpha: 1, y: 0 });
-};
-
-const setInitialProductLogoState = (
-  logo: HTMLElement | null,
-  logoRolls: boolean,
-  logoSignals: boolean,
-  signalParts: SignalLogoParts | null,
-) => {
-  if (!logo) return;
-
-  if (logoRolls) {
+  // KnitTools vierii sisään oikealta kuin lankakerä.
+  if (logo.dataset.logoRoll !== undefined) {
     gsap.set(logo, { autoAlpha: 0, x: 150, rotation: 240, transformOrigin: 'center center' });
-    return;
+    tl.to(logo, { autoAlpha: 1, duration: 0.35, ease: 'none' }, 0);
+    tl.to(logo, { x: 0, rotation: 0, duration: 1.6, ease: 'power2.out' }, 0);
+    return tl;
   }
-  if (logoSignals && signalParts) {
+
+  // dBcheckin jakaja, kirjaimet ja tasopalkit nousevat esiin kuin signaali.
+  if (logo.dataset.logoSignal !== undefined) {
+    const parts = getSignalLogoParts(logo);
     gsap.set(logo, { autoAlpha: 0, scale: 0.94, rotation: -4, transformOrigin: 'center center' });
-    gsap.set(signalParts.divider, { autoAlpha: 0, scaleY: 0.16, transformOrigin: '50% 50%' });
-    gsap.set(signalParts.letterD, { autoAlpha: 0, scale: 0.82, x: 18, transformOrigin: '50% 50%' });
-    gsap.set(signalParts.letterB, { autoAlpha: 0, scale: 0.82, x: -18, transformOrigin: '50% 50%' });
-    gsap.set(signalParts.ticks, { autoAlpha: 0, scaleY: 0.18, transformOrigin: '50% 50%' });
-    return;
+    gsap.set(parts.divider, { autoAlpha: 0, scaleY: 0.16, transformOrigin: '50% 50%' });
+    gsap.set(parts.letterD, { autoAlpha: 0, scale: 0.82, x: 18, transformOrigin: '50% 50%' });
+    gsap.set(parts.letterB, { autoAlpha: 0, scale: 0.82, x: -18, transformOrigin: '50% 50%' });
+    gsap.set(parts.ticks, { autoAlpha: 0, scaleY: 0.18, transformOrigin: '50% 50%' });
+    tl.to(logo, { autoAlpha: 1, scale: 1, rotation: 0, duration: 0.78, ease: 'power3.out' }, 0);
+    tl.to(parts.divider, { autoAlpha: 1, scaleY: 1, duration: 0.56, ease: 'back.out(1.8)' }, 0.04);
+    tl.to(parts.letters, { autoAlpha: 1, scale: 1, x: 0, duration: 0.64, ease: 'back.out(1.7)', stagger: 0.07 }, 0.14);
+    tl.to(parts.ticks, { autoAlpha: 1, scaleY: 1, duration: 0.5, ease: 'back.out(2)', stagger: 0.08 }, 0.32);
+    return tl;
   }
+
+  // Clocklings hyppää esiin ja heilahtaa jaloillaan kuin heiluri.
+  if (logo.dataset.logoClock !== undefined) {
+    gsap.set(logo, { autoAlpha: 0, scale: 0.6, rotation: -14, transformOrigin: '50% 85%' });
+    tl.to(logo, { autoAlpha: 1, scale: 1, rotation: 0, duration: 0.7, ease: 'back.out(2.2)' }, 0);
+    tl.to(logo, { keyframes: { rotation: [0, 6, -4, 2, 0], easeEach: 'sine.inOut' }, duration: 1.1 }, 0.55);
+    return tl;
+  }
+
   gsap.set(logo, { autoAlpha: 0, scale: 0.98, transformOrigin: 'center center' });
-};
-
-const addProductLogoReveal = (
-  timeline: gsap.core.Timeline,
-  logo: HTMLElement | null,
-  logoRolls: boolean,
-  logoSignals: boolean,
-  signalParts: SignalLogoParts | null,
-) => {
-  if (!logo) return;
-
-  if (logoRolls) {
-    timeline.to(logo, { autoAlpha: 1, duration: 0.35, ease: 'none' }, 0.1);
-    timeline.to(logo, { x: 0, rotation: 0, duration: 1.6, ease: 'power2.out' }, 0.1);
-    return;
-  }
-  if (logoSignals && signalParts) {
-    timeline.to(logo, { autoAlpha: 1, scale: 1, rotation: 0, duration: 0.78, ease: 'power3.out' }, 0.1);
-    timeline.to(signalParts.divider, { autoAlpha: 1, scaleY: 1, duration: 0.56, ease: 'back.out(1.8)' }, 0.14);
-    timeline.to(
-      signalParts.letters,
-      { autoAlpha: 1, scale: 1, x: 0, duration: 0.64, ease: 'back.out(1.7)', stagger: 0.07 },
-      0.24,
-    );
-    timeline.to(
-      signalParts.ticks,
-      { autoAlpha: 1, scaleY: 1, duration: 0.5, ease: 'back.out(2)', stagger: 0.08 },
-      0.42,
-    );
-    return;
-  }
-  timeline.to(logo, { autoAlpha: 1, scale: 1, duration: 0.9, ease: 'power2.out' }, 0.1);
-};
-
-const getProductNameRevealStart = (
-  logoRuncheck: boolean,
-  logoRolls: boolean,
-  logoSignals: boolean,
-) => {
-  if (logoRuncheck) return 0.95;
-  if (logoRolls) return 0.9;
-  if (logoSignals) return 0.82;
-  return 0.55;
-};
-
-const showRuncheckWithoutMotion = (parts: RuncheckLogoParts | null) => {
-  if (!parts) return;
-  gsap.set([parts.hook, parts.arrow].filter(Boolean), { autoAlpha: 1, y: 0 });
-};
-
-const setInitialProductLogoRevealState = (
-  logo: HTMLElement | null,
-  logoRuncheck: boolean,
-  logoRolls: boolean,
-  logoSignals: boolean,
-  signalParts: SignalLogoParts | null,
-  runcheckParts: RuncheckLogoParts | null,
-) => {
-  if (logoRuncheck && runcheckParts?.hook && runcheckParts.arrow) {
-    gsap.set(logo, { autoAlpha: 1, scale: 1, x: 0, y: 0, rotation: 0 });
-    gsap.set(runcheckParts.hook, { autoAlpha: 0, y: -58 });
-    gsap.set(runcheckParts.arrow, { autoAlpha: 0, y: 620 });
-    return;
-  }
-  setInitialProductLogoState(logo, logoRolls, logoSignals, signalParts);
-};
-
-const addRuncheckLogoReveal = (
-  timeline: gsap.core.Timeline,
-  parts: RuncheckLogoParts,
-) => {
-  if (!parts.hook || !parts.arrow) return false;
-
-  timeline.to(parts.hook, {
-    autoAlpha: 1,
-    y: 0,
-    duration: 0.85,
-    ease: 'power3.out',
-  }, 0.1);
-  timeline.to(parts.arrow, {
-    autoAlpha: 1,
-    y: 0,
-    duration: 1,
-    ease: 'power3.out',
-  }, 0.3);
-  if (parts.svg) {
-    timeline.to(parts.svg, {
-      filter: 'drop-shadow(0 0 1.9rem rgba(57, 167, 228, 0.85))',
-      duration: 0.65,
-      ease: 'sine.inOut',
-    }, 0.95);
-    timeline.to(parts.svg, {
-      filter: 'drop-shadow(0 0 0.85rem rgba(57, 167, 228, 0.45))',
-      duration: 0.85,
-      ease: 'sine.inOut',
-    }, 1.6);
-  }
-  return true;
-};
-
-const addProductLogoRevealToTimeline = (
-  timeline: gsap.core.Timeline,
-  logo: HTMLElement | null,
-  logoRolls: boolean,
-  logoSignals: boolean,
-  signalParts: SignalLogoParts | null,
-  runcheckParts: RuncheckLogoParts | null,
-) => {
-  if (runcheckParts && addRuncheckLogoReveal(timeline, runcheckParts)) return;
-  addProductLogoReveal(timeline, logo, logoRolls, logoSignals, signalParts);
-};
-
-const POLAROID_STAGGER = 0.14;
-const POLAROID_LOGO_DELAY = 0.4;
-
-// Polaroidin kallistus tulee CSS-muuttujasta, jotta se on sama ilman JavaScriptiäkin.
-const getTilt = (el: HTMLElement) => Number.parseFloat(getComputedStyle(el).getPropertyValue('--tilt')) || 0;
-
-// Builds one app's logo and label reveal as its own timeline, so the grid can
-// pop the icons in one by one and let each logo play its own intro.
-const createAppLogoTimeline = (trigger: HTMLElement) => {
-  const logo = trigger.querySelector<HTMLElement>('[data-app-logo]');
-  const name = trigger.querySelector<HTMLElement>('.polaroid-caption');
-  const logoSignals = logo?.dataset.logoSignal !== undefined;
-  const signalParts = logo && logoSignals ? getSignalLogoParts(logo) : null;
-  const logoRuncheck = logo?.dataset.logoRuncheck !== undefined;
-  const runcheckParts = logo && logoRuncheck ? getRuncheckLogoParts(logo) : null;
-  const fonecheckParts = logo && logo.dataset.logoFonecheck !== undefined ? getFonecheckLogoParts(logo) : null;
-  const logoRolls = logo?.dataset.logoRoll !== undefined;
-
-  if (prefersReducedMotion) {
-    showAppWithoutMotion(logo, name, signalParts);
-    showRuncheckWithoutMotion(runcheckParts);
-    return null;
-  }
-
-  const tl = gsap.timeline();
-
-  if (logo && hasFonecheckParts(fonecheckParts)) {
-    setInitialFonecheckLogoState(logo, fonecheckParts);
-    addFonecheckLogoReveal(tl, fonecheckParts);
-  } else {
-    setInitialProductLogoRevealState(logo, logoRuncheck, logoRolls, logoSignals, signalParts, runcheckParts);
-    addProductLogoRevealToTimeline(tl, logo, logoRolls, logoSignals, signalParts, runcheckParts);
-  }
-
-  // Kuvateksti piirtyy vasemmalta oikealle kuin se kirjoitettaisiin.
-  if (name) {
-    gsap.set(name, { clipPath: 'inset(-30% 100% -30% 0)' });
-    tl.to(name, { clipPath: 'inset(-30% 0% -30% 0)', duration: 0.6, ease: 'power1.inOut' }, getProductNameRevealStart(logoRuncheck, logoRolls, logoSignals));
-  }
-
+  tl.to(logo, { autoAlpha: 1, scale: 1, duration: 0.9, ease: 'power2.out' }, 0);
   return tl;
 };
 
-const setupAppReveals = () => {
-  if (!appGrid || appTriggers.length === 0) return;
+const getPanelParts = (panel: HTMLElement) => {
+  const logo = panel.querySelector<HTMLElement>('[data-app-logo]');
+  return {
+    text: panel.querySelector<HTMLElement>('[data-app-panel-text]'),
+    logoStage: panel.querySelector<HTMLElement>('[data-app-panel-logo]'),
+    reveal: logo ? createLogoReveal(logo) : null,
+  };
+};
 
-  const logoTimelines = appTriggers.map(createAppLogoTimeline);
-  if (prefersReducedMotion) return;
+// Isot näytöt: näyttämö pinnataan, ja paneelit vaihtuvat päällekkäin vierityksen
+// mukaan. Uusi paneeli häivytetään edellisen päälle, joten taustaväri liukuu
+// sovelluksesta toiseen ilman tummaa välivaihetta.
+const setupPinnedShowcase = (stage: HTMLElement, showcase: HTMLElement) => {
+  const header = document.querySelector<HTMLElement>('.site-header-inner');
+  const topOffset = () => (header?.offsetHeight ?? 0) + STAGE_GAP_BELOW_HEADER;
+  const parts = appPanels.map(getPanelParts);
+  const last = appPanels.length - 1;
+  let active = -1;
 
-  const page = gsap.timeline({
-    scrollTrigger: { trigger: appGrid, start: 'top 80%', once: true },
+  const setActive = (index: number) => {
+    if (index === active) return;
+    active = index;
+    appPanels.forEach((panel, i) => panel.classList.toggle('is-active', i === index));
+    parts[index]?.reveal?.play();
+  };
+
+  showcase.classList.add('is-pinned');
+  // Opacity eikä autoAlpha: piilossa olevien paneelien linkit pysyvät näppäimistön ulottuvilla.
+  gsap.set(appPanels.slice(1), { opacity: 0 });
+
+  // Ensimmäinen logo soi jo, kun näyttämö tulee näkyviin, ennen pinnausta.
+  ScrollTrigger.create({
+    trigger: stage,
+    start: 'top 75%',
+    once: true,
+    onEnter: () => { if (active < 0) setActive(0); },
   });
 
-  appTriggers.forEach((trigger, index) => {
-    const card = trigger.querySelector<HTMLElement>('[data-app-card]');
-    const tape = trigger.querySelector<HTMLElement>('[data-polaroid-tape]');
-    const at = index * POLAROID_STAGGER;
-    const logoTimeline = logoTimelines[index];
-
-    // Polaroid pudotetaan sivulle ja asettuu omaan kulmaansa; teippi painetaan päälle.
-    if (card) {
-      const tilt = getTilt(card);
-      page.fromTo(
-        card,
-        { autoAlpha: 0, y: -32, scale: 1.06, rotation: tilt + (index % 2 === 0 ? -8 : 8) },
-        { autoAlpha: 1, y: 0, scale: 1, rotation: tilt, duration: 0.65, ease: 'back.out(1.3)' },
-        at,
-      );
-    }
-    if (tape) {
-      page.fromTo(
-        tape,
-        { autoAlpha: 0, clipPath: 'inset(0% 100% 0% 0%)' },
-        { autoAlpha: 0.92, clipPath: 'inset(0% 0% 0% 0%)', duration: 0.35, ease: 'power2.out' },
-        at + 0.45,
-      );
-    }
-    if (logoTimeline) page.add(logoTimeline, at + POLAROID_LOGO_DELAY);
+  const tl = gsap.timeline({
+    defaults: { ease: 'none' },
+    scrollTrigger: {
+      trigger: stage,
+      pin: true,
+      start: () => `top top+=${topOffset()}`,
+      end: () => `+=${last * window.innerHeight}`,
+      scrub: 0.6,
+      snap: { snapTo: 'labels', duration: { min: 0.2, max: 0.6 }, delay: 0.08, ease: 'power1.inOut' },
+      invalidateOnRefresh: true,
+      onUpdate: (self) => setActive(Math.round(self.progress * last)),
+      onRefresh: (self) => { if (self.progress > 0) setActive(Math.round(self.progress * last)); },
+    },
   });
 
-  // Lopuksi sivun kulmaan kirjoitetaan yhteinen huomautus.
-  const note = document.querySelector<HTMLElement>('[data-notebook-note]');
-  if (note) {
-    page.fromTo(note, { clipPath: 'inset(-30% 100% -30% 0)' }, {
-      clipPath: 'inset(-30% 0% -30% 0)', duration: 0.9, ease: 'power1.inOut',
-    }, appTriggers.length * POLAROID_STAGGER + 0.9);
+  tl.addLabel('app-0', 0);
+  for (let i = 1; i <= last; i += 1) {
+    const at = i - 1;
+    const previous = parts[i - 1];
+    const next = parts[i];
+    if (previous.text) tl.to(previous.text, { opacity: 0, y: -48, duration: 0.35 }, at + 0.1);
+    if (previous.logoStage) tl.to(previous.logoStage, { opacity: 0, scale: 0.92, duration: 0.35 }, at + 0.1);
+    tl.to(appPanels[i], { opacity: 1, duration: 0.5 }, at + 0.25);
+    if (next.text) tl.fromTo(next.text, { opacity: 0, y: 48 }, { opacity: 1, y: 0, duration: 0.4 }, at + 0.5);
+    tl.addLabel(`app-${i}`, i);
   }
+  // Aikajanan pituus on täsmälleen paneelien välien määrä, jotta tunnisteet osuvat vierityksen kohtiin.
+  tl.set({}, {}, last);
+
+  // Kun näppäimistö siirtää fokuksen piilossa olevaan paneeliin, vieritetään sen kohdalle.
+  const onFocusIn = (event: FocusEvent) => {
+    const panel = (event.target as Element | null)?.closest<HTMLElement>('[data-app-panel]');
+    const index = panel ? appPanels.indexOf(panel) : -1;
+    const trigger = tl.scrollTrigger;
+    if (index < 0 || index === active || !trigger) return;
+    window.scrollTo({ top: trigger.start + (trigger.end - trigger.start) * (index / last), behavior: 'instant' });
+  };
+  showcase.addEventListener('focusin', onFocusIn);
+
+  return () => {
+    showcase.classList.remove('is-pinned');
+    appPanels.forEach((panel) => panel.classList.remove('is-active'));
+    showcase.removeEventListener('focusin', onFocusIn);
+  };
+};
+
+// Pienet näytöt: paneelit allekkain, ja kukin tulee esiin vieritettäessä.
+const setupStackedShowcase = () => {
+  appPanels.forEach((panel) => {
+    const { text, reveal } = getPanelParts(panel);
+    if (text) gsap.set(text, { autoAlpha: 0, y: 24 });
+
+    ScrollTrigger.create({
+      trigger: panel,
+      start: 'top 80%',
+      once: true,
+      onEnter: () => {
+        if (text) gsap.to(text, { autoAlpha: 1, y: 0, duration: 0.8, ease: 'power2.out' });
+        reveal?.play();
+      },
+    });
+  });
+};
+
+const setupAppShowcase = () => {
+  if (!appStage || !appShowcase || appPanels.length === 0) return;
+
+  // Vähennetyssä liikkeessä paneelit ja logot näkyvät heti allekkain.
+  const mm = gsap.matchMedia();
+  mm.add(PINNED_SHOWCASE_QUERY, () => setupPinnedShowcase(appStage, appShowcase));
+  mm.add(STACKED_SHOWCASE_QUERY, setupStackedShowcase);
 };
 
 const setupLogoMotion = () => {
   if (prefersReducedMotion) return;
 
   document.querySelectorAll<HTMLElement>('[data-logo-signal]').forEach((logo) => {
-    const lockup = logo.closest<HTMLElement>('[data-app-trigger]');
+    const panel = logo.closest<HTMLElement>('[data-app-panel]');
     const parts = getSignalLogoParts(logo);
-    if (!lockup || parts.all.length === 0) return;
+    if (!panel || parts.all.length === 0) return;
     let signalTl: gsap.core.Timeline | null = null;
 
     const playSignal = () => {
@@ -375,9 +266,9 @@ const setupLogoMotion = () => {
       if (parts.divider) signalTl.to(parts.divider, { scaleY: 1, duration: 0.4, ease: 'back.out(2.4)' }, 0.14);
     };
 
-    lockup.addEventListener('mouseenter', playSignal);
-    lockup.addEventListener('focus', playSignal);
-    lockup.addEventListener('mouseleave', () => {
+    panel.addEventListener('mouseenter', playSignal);
+    panel.addEventListener('focusin', playSignal);
+    panel.addEventListener('mouseleave', () => {
       signalTl?.kill();
       signalTl = null;
       gsap.to(parts.ticks, { scaleY: 1, duration: 0.2, ease: 'power2.out', overwrite: true });
@@ -421,6 +312,6 @@ const setupFooterReveal = () => {
 
 setupIntroMotion();
 setupSectionLines();
-setupAppReveals();
+setupAppShowcase();
 setupLogoMotion();
 setupFooterReveal();

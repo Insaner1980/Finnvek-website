@@ -30,14 +30,6 @@
   font-display: swap;
 }
 
-@font-face {
-  font-family: 'Manrope';
-  src: url('/fonts/manrope/Manrope-VariableFont_wght.ttf') format('truetype');
-  font-weight: 200 800;
-  font-style: normal;
-  font-display: swap;
-}
-
 :root {
   --color-bg: #08080A;
   --color-surface-footer: #0C0C0C;
@@ -50,11 +42,13 @@
   --red: #D9A24E;
   --red-dark: #A9782E;
 
-  --notebook-paper: #0E0E11;
-  --accent-knittools: #C05028;
-  --accent-runcheck: #39A7E4;
-  --accent-dbcheck: var(--color-text-muted);
-  --accent-fonecheck: #B8431F;
+  /* Sovellusten omat värimaailmat: paneelin tausta ja logon takainen valo. */
+  --app-bg-knittools: #1D120D;
+  --app-glow-knittools: #C05028;
+  --app-bg-clocklings: #1A1129;
+  --app-glow-clocklings: #8A63D2;
+  --app-bg-dbcheck: #101318;
+  --app-glow-dbcheck: #8C9AAD;
 
   --container-wide: 1180px;
   --container-prose: 720px;
@@ -66,7 +60,6 @@
   --font-sans-stack: var(--font-sans), Epilogue, sans-serif;
   --font-logo-stack: 'First', system-ui, sans-serif;
   --font-knittools-stack: 'Teko', 'League Gothic', Helvetica, Arial, sans-serif;
-  --font-runcheck-stack: 'Manrope', system-ui, sans-serif;
   --font-hand-stack: var(--font-hand), 'Caveat', cursive;
 }
 
@@ -89,11 +82,6 @@ body {
 html {
   overflow-x: clip;
   scrollbar-gutter: stable;
-}
-
-/* Fokusnäkymän aikana sivu ei vieri; gutter estää taulua hyppäämästä. */
-html:has(.app-focus[open]) {
-  overflow: hidden;
 }
 
 body {
@@ -138,8 +126,7 @@ html.is-home-motion-booting .hero-heading,
 html.is-home-motion-booting .hero-laptop,
 html.is-home-motion-booting .laptop-note > *,
 html.is-home-motion-booting [data-section-line],
-html.is-home-motion-booting [data-app-card],
-html.is-home-motion-booting [data-polaroid-tape],
+html.is-home-motion-booting [data-app-logo],
 html.is-home-motion-booting .site-footer .footer-wordmark,
 html.is-home-motion-booting .site-footer .footer-tagline,
 html.is-home-motion-booting .site-footer .footer-meta > * {
@@ -604,7 +591,7 @@ html.is-home-motion-booting .site-footer .footer-meta > * {
   margin-top: 0;
 }
 
-/* ----- Apps: polaroids on a notebook page ----- */
+/* ----- Apps: scroll showcase ----- */
 
 .apps {
   max-width: var(--container-wide);
@@ -612,356 +599,130 @@ html.is-home-motion-booting .site-footer .footer-meta > * {
   padding: 0 var(--gutter);
 }
 
-.apps-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.75rem 2rem;
-}
-
-.apps-head .section-label {
+.apps-label {
   margin: 0;
   padding-top: 0;
 }
 
-.apps-hint {
-  margin: 0;
-  font-family: var(--font-hand-stack);
-  font-size: 1.625rem;
-  line-height: 1;
-  color: var(--red);
-  transform: rotate(-2deg);
+.app-showcase-stage {
+  margin-top: clamp(2rem, 4vw, 3rem);
 }
 
-/* Tumma viivoitettu muistikirjan sivu kultaisella marginaaliviivalla. */
-.notebook-wrap {
-  position: relative;
-  margin: clamp(2rem, 4vw, 3rem) 0 0;
-}
-
-/* Kaikkien sovellusten yhteinen tila käsin kirjoitettuna sivun oikeaan alakulmaan. */
-.notebook-note {
-  position: absolute;
-  right: clamp(1.5rem, 5vw, 4.5rem);
-  bottom: clamp(1rem, 2.5vw, 2rem);
-  margin: 0;
-  font-family: var(--font-hand-stack);
-  font-size: clamp(1.25rem, 2vw, 1.625rem);
-  line-height: 1;
-  color: var(--color-text-muted);
-  transform: rotate(-3deg);
-  transform-origin: right center;
-}
-
-.notebook {
-  --line-gap: 2rem;
-  position: relative;
+/* Ilman pinnausta (mobiili, vähennetty liike, ei JavaScriptiä) paneelit ovat allekkain. */
+.app-showcase {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: clamp(1.5rem, 3.5vw, 3.5rem);
+  gap: 1.25rem;
   margin: 0;
-  padding: clamp(3.5rem, 6vw, 5rem) clamp(1.5rem, 5vw, 4.5rem) clamp(4.5rem, 8vw, 6.5rem) clamp(2.5rem, 7vw, 6rem);
+  padding: 0;
   list-style: none;
-  border-radius: 6px;
-  background:
-    linear-gradient(to right, transparent calc(clamp(1.5rem, 4vw, 3.5rem) - 1px), rgb(217 162 78 / 0.28) calc(clamp(1.5rem, 4vw, 3.5rem) - 1px), rgb(217 162 78 / 0.28) clamp(1.5rem, 4vw, 3.5rem), transparent clamp(1.5rem, 4vw, 3.5rem)),
-    repeating-linear-gradient(to bottom, transparent 0, transparent calc(var(--line-gap) - 1px), #1B1B20 calc(var(--line-gap) - 1px), #1B1B20 var(--line-gap)),
-    var(--notebook-paper);
-  box-shadow: inset 0 0 0 1px var(--color-border-faint);
 }
 
-.polaroid-item {
-  display: flex;
-  justify-content: center;
-  min-width: 0;
-  translate: 0 var(--drop, 0);
-}
-
-.polaroid-trigger {
-  display: block;
-  width: min(100%, 14.5rem);
-  padding: 0;
-  border: 0;
-  background: none;
-  color: inherit;
-  font: inherit;
-  cursor: pointer;
-}
-
-.polaroid-trigger:focus-visible {
-  outline: none;
-}
-
-.polaroid-trigger:focus-visible .polaroid {
-  outline: 1px solid var(--color-text);
-  outline-offset: 8px;
-}
-
-/* Paikka pitää koon, kun polaroid nostetaan dialogiin; teippi jää tähän. */
-.polaroid-slot {
-  position: relative;
-  display: block;
-  aspect-ratio: 948 / 1102;
-  transition:
-    translate 320ms cubic-bezier(0.2, 0.8, 0.2, 1),
-    rotate 320ms cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-
-.polaroid-trigger:hover .polaroid-slot,
-.polaroid-trigger:focus-visible .polaroid-slot {
-  translate: 0 -0.375rem;
-  rotate: calc(var(--tilt) * -0.35);
-}
-
-/* Sama elementti näkyy sivulla ja fokusnäkymässä, joten mitat ovat cqi-yksiköitä. */
-.polaroid {
-  position: relative;
-  display: block;
-  width: 100%;
-  aspect-ratio: 948 / 1102;
-  container-type: inline-size;
-  filter: drop-shadow(0 0.6rem 0.9rem rgb(0 0 0 / 0.55));
-}
-
-.polaroid-slot > .polaroid {
-  transform: rotate(var(--tilt, 0deg));
-}
-
-/* Kuva-alue on mitattu kehyskuvasta; hieman ylisuuri, ettei reunaan jää rakoa. */
-.polaroid-photo {
-  position: absolute;
-  left: 6.4%;
-  top: 6.2%;
-  width: 87.3%;
-  height: 73.2%;
-  display: grid;
-  place-items: center;
-  overflow: hidden;
-  container-type: inline-size;
-  background:
-    radial-gradient(85% 80% at 50% 38%, color-mix(in oklab, var(--app-accent) 26%, transparent), transparent 72%),
-    #121216;
-  /* Tulostetun valokuvan sävy: hieman haalistunut ja lämmin. */
-  filter: contrast(0.93) saturate(0.86) sepia(0.1) brightness(0.97);
-}
-
-/* Vinjetti, kiilto ja filmin rakeisuus. */
-.polaroid-photo::before,
-.polaroid-photo::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-}
-
-.polaroid-photo::before {
-  z-index: 1;
-  background:
-    linear-gradient(118deg, rgb(255 255 255 / 0.08) 0%, transparent 38%),
-    radial-gradient(120% 110% at 50% 45%, transparent 55%, rgb(0 0 0 / 0.45) 100%);
-  box-shadow: inset 0 1px 4px rgb(0 0 0 / 0.6);
-}
-
-.polaroid-photo::after {
-  z-index: 2;
-  opacity: 0.32;
-  mix-blend-mode: overlay;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-}
-
-.polaroid-photo > img {
-  display: block;
-  width: 62cqi;
-  height: auto;
-}
-
-.polaroid-photo > svg,
-.app-logo {
-  display: block;
-  width: 100cqi;
-  height: auto;
-}
-
-.app-logo {
-  line-height: 0;
-}
-
-.app-logo svg {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-
-.app-logo--runcheck {
-  align-self: end;
-}
-
-.app-logo--runcheck svg {
-  filter: drop-shadow(0 0 0.85rem rgba(57, 167, 228, 0.45));
-}
-
-.polaroid-photo > .app-logo--fonecheck {
-  width: 70cqi;
-}
-
-.app-logo--fonecheck path[fill='#17191C'] {
-  fill: var(--color-text);
-}
-
-.polaroid-frame {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  width: 100%;
-  height: 100%;
-  /* Paperi ei saa häikäistä tummalla sivulla. */
-  filter: brightness(0.93);
-}
-
-/* Käsin kirjoitettu nimi polaroidin alareunassa. */
-.polaroid-caption {
-  position: absolute;
-  left: 8%;
-  right: 8%;
-  top: 80.5%;
-  z-index: 2;
-  font-family: var(--font-hand-stack);
-  font-size: 12cqi;
-  line-height: 1;
-  text-align: center;
-  color: #2A2A2E;
-  transform: rotate(-2deg);
-}
-
-.polaroid-tape {
-  position: absolute;
-  top: -5%;
-  left: 50%;
-  z-index: 3;
-  width: 52%;
-  height: auto;
-  opacity: 0.92;
-  transform: translateX(-50%) rotate(var(--tape-tilt, 0deg));
-  pointer-events: none;
-}
-
-/* ----- Apps: focus view ----- */
-
-.app-focus {
-  position: fixed;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  max-width: none;
-  max-height: none;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: var(--color-text);
-  overflow-y: auto;
-  overscroll-behavior: contain;
-}
-
-.app-focus::backdrop {
-  background: transparent;
-}
-
-.app-focus-backdrop {
-  position: fixed;
-  inset: 0;
-  background: rgb(8 8 10 / 0.78);
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
-}
-
-.app-focus-layout {
+.app-panel {
   position: relative;
   display: grid;
-  grid-template-columns: auto minmax(0, 26rem);
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
   align-items: center;
-  justify-content: center;
-  gap: clamp(2.5rem, 6vw, 5.5rem);
-  min-height: 100%;
-  padding: 5rem var(--gutter);
-  pointer-events: none;
+  gap: clamp(2rem, 5vw, 5rem);
+  min-height: min(34rem, 80svh);
+  padding: clamp(2.5rem, 6vw, 5rem);
+  overflow: hidden;
+  border-radius: 10px;
+  background:
+    radial-gradient(55% 65% at 74% 50%, color-mix(in oklab, var(--app-glow) 24%, transparent), transparent 72%),
+    var(--app-bg);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.05);
 }
 
-.app-focus-layout > * {
-  pointer-events: auto;
+.app-panel-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  max-width: 30rem;
 }
 
-.app-focus-card {
-  display: block;
-  width: clamp(15rem, 24vw, 20rem);
-  aspect-ratio: 948 / 1102;
-  transition: translate 300ms cubic-bezier(0.2, 0.8, 0.2, 1);
+/* Sovellusten nimet pidetään omassa kirjoitusasussaan (dBcheck), joten ei isoja kirjaimia. */
+.app-panel-name {
+  margin: 0 0 1.5rem;
+  font-family: var(--font-display-stack);
+  font-size: clamp(3.75rem, 8vw, 7rem);
+  font-weight: 400;
+  line-height: 0.9;
+  letter-spacing: -0.005em;
+  color: var(--color-text);
 }
 
-.app-focus-card:hover {
-  translate: 0 -0.375rem;
+.app-panel-description {
+  margin: 0 0 2rem;
+  font-size: 1.0625rem;
+  line-height: 1.65;
+  color: color-mix(in oklab, var(--color-text) 82%, var(--app-bg));
 }
 
-.app-focus-card:focus-visible {
-  outline: 1px solid var(--color-text);
-  outline-offset: 8px;
-}
-
-/* Ilman JavaScriptiä polaroid jää sivulle, joten tyhjää paikkaa ei näytetä. */
-.app-focus-card:empty {
-  display: none;
-}
-
-.app-focus-title {
+.app-panel-meta {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.5rem 1.25rem;
-  margin: 0 0 1.25rem;
-  padding-top: 0;
-  /* Sovellusten nimet pidetään omassa kirjoitusasussaan (dBcheck, runcheck). */
-  font-size: 1.125rem;
-  letter-spacing: 0.02em;
-  text-transform: none;
-  color: var(--color-text);
+  align-items: center;
+  gap: 1rem 1.75rem;
 }
 
-.app-focus-status {
-  font-size: 11px;
-  letter-spacing: 0.28em;
+.app-status {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2rem;
+  padding: 0.375rem 0.875rem;
+  border: 1px solid color-mix(in oklab, var(--app-glow) 60%, transparent);
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--app-glow) 14%, transparent);
+  font-family: var(--font-sans-stack);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: var(--red);
-}
-
-.app-focus-description {
-  margin: 0 0 2rem;
-  font-size: 1.125rem;
-  line-height: 1.6;
   color: var(--color-text);
 }
 
-.app-focus-close {
-  position: fixed;
-  top: 1.25rem;
-  right: 1.25rem;
+.app-panel-logo {
   display: grid;
   place-items: center;
-  width: 2.75rem;
-  height: 2.75rem;
-  padding: 0;
-  border: 1px solid var(--color-border);
-  border-radius: 50%;
-  background: rgb(8 8 10 / 0.6);
-  color: var(--color-text);
-  cursor: pointer;
-  transition: border-color 150ms ease, color 150ms ease;
+  min-width: 0;
 }
 
-.app-focus-close:hover,
-.app-focus-close:focus-visible {
-  border-color: var(--red);
-  color: var(--red);
-  outline: none;
+.app-logo {
+  display: block;
+  height: auto;
+}
+
+.app-logo--knittools {
+  width: min(100%, 17rem);
+}
+
+/* Lähdekuva on 141 px, joten sitä ei venytetä paljon yli luonnollisen koon. */
+.app-logo--clocklings {
+  width: min(100%, 10rem);
+  filter: drop-shadow(0 1.25rem 2.5rem rgb(0 0 0 / 0.45));
+}
+
+.app-logo--dbcheck {
+  width: min(100%, 26rem);
+}
+
+/* Pinnattu tila (home-animations.ts): paneelit päällekkäin yhden näytön korkuisella näyttämöllä. */
+.app-showcase.is-pinned {
+  display: block;
+  position: relative;
+  /* Yläpalkki (4.75rem) ja STAGE_GAP_BELOW_HEADER yläpuolella, 2rem alapuolella. */
+  height: min(calc(100svh - 7.75rem), 48rem);
+}
+
+.app-showcase.is-pinned .app-panel {
+  position: absolute;
+  inset: 0;
+  min-height: 0;
+}
+
+.app-showcase.is-pinned .app-panel:not(.is-active) {
+  pointer-events: none;
 }
 
 .product-link {
@@ -1043,6 +804,42 @@ html.is-home-motion-booting .site-footer .footer-meta > * {
   letter-spacing: 0.05em;
   color: var(--color-text-muted);
   text-align: right;
+}
+
+/* Kuvakkeet ovat 20 px, mutta osuma-alue on 44 px; negatiivinen marginaali
+   tasaa kuvakkeen reunan muiden footer-rivien kanssa. */
+.footer-social {
+  display: flex;
+  gap: 0.25rem;
+  margin: -0.75rem -0.75rem 0.25rem 0;
+  padding: 0;
+  list-style: none;
+}
+
+.footer-social-link {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  color: var(--color-text-muted);
+  transition: color 150ms ease;
+}
+
+.footer-social-link:hover,
+.footer-social-link:focus-visible {
+  color: var(--red);
+}
+
+.footer-social-link:focus-visible {
+  outline: 1px solid var(--color-text);
+  outline-offset: -2px;
+}
+
+.footer-social-link svg {
+  display: block;
+  width: 1.25rem;
+  height: 1.25rem;
 }
 
 /* ----- Privacy / prose pages ----- */
@@ -1269,25 +1066,28 @@ html.is-home-motion-booting .site-footer .footer-meta > * {
     font-size: 1.25rem;
   }
 
-  .app-focus-layout {
+  .app-panel {
     grid-template-columns: minmax(0, 1fr);
-    justify-items: center;
-    align-content: start;
-    gap: 2.5rem;
-    padding: 4.5rem 1.25rem 3rem;
+    gap: 2rem;
+    min-height: 0;
+    padding: 2.5rem 1.5rem;
   }
 
-  .app-focus-card {
-    width: min(56vw, 14rem);
+  .app-panel-logo {
+    grid-row: 1;
+    justify-items: start;
   }
 
-  .notebook {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    row-gap: 3.5rem;
+  .app-logo--knittools {
+    width: 9rem;
   }
 
-  .app-focus-details {
-    justify-self: stretch;
+  .app-logo--clocklings {
+    width: 7.5rem;
+  }
+
+  .app-logo--dbcheck {
+    width: 11rem;
   }
 }
 
@@ -1324,11 +1124,13 @@ html.is-home-motion-booting .site-footer .footer-meta > * {
     align-items: flex-start;
     text-align: left;
   }
+
+  .footer-social {
+    margin: -0.75rem 0 0.25rem -0.75rem;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .polaroid-slot,
-  .app-focus-card,
   .site-header--home .topbar-logo,
   .menu-toggle-icon span,
   .site-header.is-menu-enhanced .site-nav {

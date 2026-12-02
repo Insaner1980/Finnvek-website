@@ -5,8 +5,8 @@ The source for [finnvek.com](https://finnvek.com), a static English-language sit
 
 ## What is included
 
-- A home page with Emma's introduction and the four apps (KnitTools, runcheck, dBcheck, and fonecheck) as taped polaroids that open a details view
-- A shared privacy policy for KnitTools, runcheck, dBcheck, and fonecheck
+- A home page with Emma's introduction and the apps (KnitTools, Clocklings, and dBcheck) in a pinned scroll scene where each app gets its own colored panel
+- A dedicated privacy policy for the KnitTools Android app
 - Responsive fixed navigation and shared footer components
 - GSAP-powered entrance, scroll, logo, and product animations with reduced-motion handling
 
@@ -36,7 +36,7 @@ Astro serves the site at `http://localhost:4321` by default.
 Available routes:
 
 - `/` - home, introduction, and app overview
-- `/privacy/` - app privacy policy
+- `/privacy/knittools/` - KnitTools privacy policy. Cloudflare Pages redirects the former `/privacy/` address here.
 
 ## Build and preview
 
@@ -59,7 +59,7 @@ The repository does not contain an automated deployment workflow. The production
 ```text
 src/
   assets/       Images and SVG assets processed by Astro
-  components/   Shared site header and footer, app polaroid
+  components/   Shared site header and footer, app panel
   layouts/      Shared document shell and privacy layout
   pages/        Home, Privacy, and 404 routes
   scripts/      Navigation, form, and animation behavior
@@ -69,8 +69,6 @@ public/
   images/       Static app imagery (KnitTools logo)
   .well-known/  Published security contact
 ```
-
-The home page imports `runcheck-logo.svg` from the project root and renders it inline so the logo's hook, arrow, and shine can animate independently.
 
 ## External services
 
