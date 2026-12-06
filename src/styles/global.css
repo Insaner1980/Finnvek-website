@@ -493,6 +493,12 @@ html.is-home-motion-booting .site-footer .footer-meta > * {
   text-underline-offset: 0.15em;
 }
 
+/* Show keyboard focus immediately, including during the scroll reveal. */
+.home-about p:focus-within,
+.footer-meta > :focus-within {
+  opacity: 1 !important;
+}
+
 /* Käsin kirjoitettu allekirjoitus esittelyn lopussa, kuten kirjeessä. */
 .home-about-signature {
   display: block;
