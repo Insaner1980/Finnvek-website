@@ -810,16 +810,6 @@ html.is-home-motion-booting .site-footer .footer-meta > * {
   text-align: right;
 }
 
-.footer-contact-links,
-.footer-substack {
-  display: flex;
-  align-items: center;
-}
-
-.footer-contact-links {
-  gap: 1rem;
-}
-
 /* Kuvakkeet ovat 20 px, mutta osuma-alue on 44 px; negatiivinen marginaali
    tasaa kuvakkeen reunan muiden footer-rivien kanssa. */
 .footer-social {
