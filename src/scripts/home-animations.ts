@@ -35,8 +35,8 @@ const setupIntroMotion = () => {
   });
   // Esittely tulee esiin, ja lopuksi allekirjoitus piirtyy vasemmalta oikealle.
   gsap.timeline({ scrollTrigger: { trigger: '.home-about', start: 'top 85%', once: true } })
-    .fromTo('.home-about p', { autoAlpha: 0, y: 20 }, {
-      autoAlpha: 1, y: 0, duration: 0.8, stagger: 0.18, ease: 'power2.out',
+    .fromTo('.home-about p', { opacity: 0, y: 20 }, {
+      opacity: 1, y: 0, duration: 0.8, stagger: 0.18, ease: 'power2.out',
     })
     .fromTo('.home-about-signature', { clipPath: 'inset(-20% 100% -20% 0)' }, {
       clipPath: 'inset(-20% 0% -20% 0)', duration: 1.15, ease: 'power1.inOut',
@@ -322,7 +322,7 @@ const setupFooterReveal = () => {
     return;
   }
 
-  gsap.set(els, { autoAlpha: 0, y: 12 });
+  gsap.set(els, { opacity: 0, y: 12 });
 
   const tl = gsap.timeline({
     scrollTrigger: {
@@ -333,10 +333,10 @@ const setupFooterReveal = () => {
     defaults: { ease: 'power2.out' },
   });
 
-  if (wordmark) tl.to(wordmark, { autoAlpha: 1, y: 0, duration: 0.5 }, 0);
-  if (tagline) tl.to(tagline, { autoAlpha: 1, y: 0, duration: 0.5 }, 0.25);
+  if (wordmark) tl.to(wordmark, { opacity: 1, y: 0, duration: 0.5 }, 0);
+  if (tagline) tl.to(tagline, { opacity: 1, y: 0, duration: 0.5 }, 0.25);
   if (metaEls.length) {
-    tl.to(metaEls, { autoAlpha: 1, y: 0, duration: 0.5, stagger: 0.08 }, 0.15);
+    tl.to(metaEls, { opacity: 1, y: 0, duration: 0.5, stagger: 0.08 }, 0.15);
   }
 };
 

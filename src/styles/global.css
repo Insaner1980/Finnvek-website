@@ -488,6 +488,17 @@ html.is-home-motion-booting .site-footer .footer-meta > * {
   color: var(--color-text-muted);
 }
 
+.home-about .site-link {
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+/* Show keyboard focus immediately, including during the scroll reveal. */
+.home-about p:focus-within,
+.footer-meta > :focus-within {
+  opacity: 1 !important;
+}
+
 /* Käsin kirjoitettu allekirjoitus esittelyn lopussa, kuten kirjeessä. */
 .home-about-signature {
   display: block;
@@ -797,6 +808,16 @@ html.is-home-motion-booting .site-footer .footer-meta > * {
   letter-spacing: 0.05em;
   color: var(--color-text-muted);
   text-align: right;
+}
+
+.footer-contact-links,
+.footer-substack {
+  display: flex;
+  align-items: center;
+}
+
+.footer-contact-links {
+  gap: 1rem;
 }
 
 /* Kuvakkeet ovat 20 px, mutta osuma-alue on 44 px; negatiivinen marginaali
