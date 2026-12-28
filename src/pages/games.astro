@@ -1,0 +1,24 @@
+---
+import GameGallery from '../components/GameGallery.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="Games | Finnvek"
+  description="Play Corners Apart, Bubble Breakaway and Gullberry Cove for free in your browser. Find links to GamePix, itch.io and No Engines."
+>
+  <SiteHeader />
+  <main class="games-page">
+    <GameGallery />
+  </main>
+  <SiteFooter />
+</BaseLayout>
+
+<style>
+  .games-page + :global(.site-footer) {
+    margin-top: 4.75rem;
+    padding-block: 2.25rem 1.75rem;
+  }
+</style>
