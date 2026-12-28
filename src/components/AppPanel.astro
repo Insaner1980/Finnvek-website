@@ -1,35 +1,78 @@
 ---
-// Yksi sovellus vierityskohtauksen paneelina: nimi, kuvaus, tila ja linkki
-// vasemmalla, logo omassa valossaan oikealla. Paneelin tausta ja valo tulevat
-// sovelluksen omista tokeneista (--app-bg-<id>, --app-glow-<id>). home-animations.ts
-// pinnaa paneelit päällekkäin isoilla näytöillä; ilman sitä ne ovat allekkain.
-
 interface Props {
-  id: string;
   name: string;
-  url: string;
   domain: string;
-  description: string;
   status: string;
+  description: string;
+  artwork: string;
 }
 
-const { id, name, url, domain, description, status } = Astro.props;
+const { name, domain, status, description, artwork } = Astro.props;
 ---
 
-<li
-  class={`app-panel app-panel--${id}`}
-  style={`--app-bg: var(--app-bg-${id}); --app-glow: var(--app-glow-${id})`}
-  data-app-panel
->
-  <div class="app-panel-text" data-app-panel-text>
-    <h3 class="app-panel-name">{name}</h3>
-    <p class="app-panel-description">{description}</p>
-    <div class="app-panel-meta">
-      <span class="app-status">{status}</span>
-      <a href={url} class="product-link">{domain}</a>
-    </div>
-  </div>
-  <div class="app-panel-logo" data-app-panel-logo>
-    <slot />
-  </div>
-</li>
+<article class="app-panel">
+  <h3><slot />{name}</h3>
+  <img class="app-art" src={artwork} alt="" width="842" height="912" loading="lazy" decoding="async" />
+  <p>{description}</p>
+  <a class="site-link" href={`https://${domain}`}>{domain}</a>
+  <span>{status}</span>
+</article>
+
+<style>
+  .app-panel {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 0;
+    text-align: center;
+  }
+
+  h3 {
+    display: flex;
+    align-items: center;
+    gap: 0.8125rem;
+    margin: 0 0 1.25rem;
+    font: 400 2.875rem/1 var(--font-display-stack);
+    letter-spacing: -0.005em;
+  }
+
+  .app-art {
+    width: 100%;
+  }
+
+  p {
+    max-width: 20.5rem;
+    margin: 1.375rem 0 1.5rem;
+    font-size: 1.125rem;
+    line-height: 1.47;
+    color: #d8d8d4;
+    text-wrap: balance;
+  }
+
+  a {
+    margin-top: auto;
+    padding: 0.5rem 0 0.3125rem;
+    border-bottom: 1px solid var(--red-dark);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    letter-spacing: 0.145em;
+    text-transform: uppercase;
+    overflow-wrap: anywhere;
+  }
+
+  span {
+    margin-top: 0.75rem;
+    font-size: 0.875rem;
+    color: #adada6;
+  }
+
+  @media (max-width: 760px) {
+    h3 {
+      margin-bottom: 0.5625rem;
+    }
+
+    p {
+      font-size: 1.0625rem;
+    }
+  }
+</style>
